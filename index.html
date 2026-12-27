@@ -3,17 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ДУЭЛЬ 3D — Онлайн Шутер (1-е и 3-е лицо)</title>
+    <title>ДУЭЛЬ 3D — Онлайн Шутер</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { overflow: hidden; background: #0a0c10; color: #f1f5f9; }
         #game-canvas { display: block; width: 100vw; height: 100vh; }
 
-        /* Прицел */
         #crosshair {
             position: fixed; top: 50%; left: 50%; width: 20px; height: 20px;
             transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
-            transition: transform 0.08s ease;
         }
         #crosshair::before, #crosshair::after {
             content: ''; position: absolute; background: #00ff88; box-shadow: 0 0 4px #000;
@@ -21,7 +19,6 @@
         #crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
         #crosshair::after { left: 9px; top: 0; width: 2px; height: 20px; }
 
-        /* Снайперский прицел при зуме */
         #sniper-scope {
             position: fixed; inset: 0; pointer-events: none; z-index: 9;
             background: radial-gradient(circle, transparent 28%, rgba(0,0,0,0.96) 30%);
@@ -32,11 +29,10 @@
         #sniper-scope::before { top: 50%; left: 0; right: 0; height: 1px; }
         #sniper-scope::after { left: 50%; top: 0; bottom: 0; width: 1px; }
 
-        /* Верхняя панель */
         #top-bar {
             position: fixed; top: 14px; left: 18px; right: 18px;
             display: flex; justify-content: space-between; align-items: center;
-            z-index: 15; pointer-events: none;
+            z-index: 15; pointer-events: none; flex-wrap: wrap; gap: 8px;
         }
         .hud-box {
             background: rgba(13, 18, 26, 0.82); border: 1px solid rgba(255, 255, 255, 0.14);
@@ -51,7 +47,6 @@
         .btn-accent { background: #059669; border-color: #10b981; color: #fff; }
         .btn-accent:hover { background: #10b981; color: #022c22; }
 
-        /* Нижний HUD */
         #hud {
             position: fixed; bottom: 18px; left: 18px; right: 18px;
             display: flex; justify-content: space-between; align-items: flex-end;
@@ -60,7 +55,6 @@
         .hp-bar { width: 210px; height: 12px; background: #3f1515; border-radius: 6px; overflow: hidden; margin-top: 6px; border: 1px solid #5c1d1d; }
         #hp-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #dc2626, #ef4444); transition: width 0.2s; }
 
-        /* Подсказки и лента убийств */
         #prompt-hint {
             position: fixed; top: 64%; left: 50%; transform: translate(-50%, -50%);
             background: rgba(10, 15, 22, 0.85); padding: 8px 18px; border-radius: 20px;
@@ -72,9 +66,8 @@
         }
         .feed-item { background: rgba(0,0,0,0.65); padding: 4px 10px; border-radius: 4px; border-right: 3px solid #00ff88; }
 
-        /* Модальные окна */
         .modal {
-            position: fixed; inset: 0; background: rgba(6, 9, 14, 0.9);
+            position: fixed; inset: 0; background: rgba(6, 9, 14, 0.92);
             display: flex; justify-content: center; align-items: center; z-index: 30;
             backdrop-filter: blur(8px);
         }
@@ -133,12 +126,11 @@
     </div>
 </div>
 
-<!-- Стартовое меню -->
 <div id="start-modal" class="modal">
     <div class="panel">
         <h1>ДУЭЛЬ 3D — ЛОББИ И МУЛЬТИПЛЕЕР</h1>
         <p style="color:#9ca3af; margin-bottom:14px; font-size:13px; line-height:1.5;">
-            <b>Управление:</b> WASD — движение, Shift — спринт, Пробел — прыжок, ЛКМ — огонь, ПКМ — прицеливание, R — перезарядка, <b>V — переключение 1-го и 3-го лица</b>, B — магазин, M — выбор карты.
+            <b>Управление:</b> WASD — бег, Shift — спринт, Пробел — прыжок, ЛКМ — огонь, ПКМ — прицел, R — перезарядка, <b>V — вид 1/3 лица</b>, B — магазин, M — выбор карты.
         </p>
         <div class="grid-2">
             <div>
@@ -146,7 +138,7 @@
                 <input type="text" id="player-nick" value="Боец_01" maxlength="16">
             </div>
             <div>
-                <label>Количество участников (с ботами / по сети):</label>
+                <label>Участников в бою (с ботами / игроками):</label>
                 <select id="match-size">
                     <option value="2">2 участника (Дуэль 1x1)</option>
                     <option value="3">3 участника (Каждый за себя)</option>
@@ -155,22 +147,13 @@
                 </select>
             </div>
         </div>
-        <details style="margin-bottom: 16px; background:#0b0f19; padding:12px; border-radius:8px; border:1px solid #1f2937;">
-            <summary style="cursor:pointer; color:#00ff88; font-weight:600; font-size:14px;">Подключение по сети через Supabase (опционально)</summary>
-            <div style="margin-top:10px;">
-                <label>Supabase Project URL:</label>
-                <input type="text" id="sb-url" placeholder="https://supabase.co">
-                <label>Supabase Anon Public Key:</label>
-                <input type="text" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-                <label>ID комнаты (для совместной игры):</label>
-                <input type="text" id="room-id" value="duel-arena-1">
-            </div>
-        </details>
-        <button class="btn btn-accent" style="width:100%; padding:14px; font-size:15px;" id="btn-enter-lobby">ВОЙТИ В 3D-ЛОББИ</button>
+        <div style="display:flex; gap:12px; margin-top:8px;">
+            <button class="btn btn-accent" style="flex:2; padding:14px; font-size:15px;" id="btn-play-online">Сеть 🌐</button>
+            <button class="btn" style="flex:1; padding:14px; font-size:14px;" id="btn-play-offline">С ботами (Офлайн)</button>
+        </div>
     </div>
 </div>
 
-<!-- Магазин оружия -->
 <div id="shop-modal" class="modal hidden">
     <div class="panel">
         <h2>ОРУЖЕЙНЫЙ СКЛАД ЛОББИ</h2>
@@ -180,23 +163,32 @@
     </div>
 </div>
 
-<!-- Выбор карты -->
 <div id="map-modal" class="modal hidden">
     <div class="panel">
         <h2>ВЫБОР КАРТЫ ДЛЯ СРАЖЕНИЯ</h2>
         <div class="grid-3">
             <div class="card active" data-map="camp">
                 <h3 style="color:#00ff88; margin-bottom:6px;">Лагерь</h3>
-                <p style="font-size:12px; color:#9ca3af;">Военные палатки, деревянные ящики, вышки и костёр. Отлично для штурмовых винтовок.</p>
+                <p style="font-size:12px; color:#9ca3af;">Палатки, вышки и ящики. Средняя дистанция.</p>
             </div>
             <div class="card" data-map="mountains">
                 <h3 style="color:#00ff88; margin-bottom:6px;">Горы</h3>
-                <p style="font-size:12px; color:#9ca3af;">Скалистые уступы, перепады высот и валуны. Идеально для снайперов.</p>
+                <p style="font-size:12px; color:#9ca3af;">Скалы, высоты и укрытия. Идеально для снайперов.</p>
             </div>
+            <div class="card" data-map="hall">
+                <h3 style="color:#00ff88; margin-bottom:6px;">Концертный Зал</h3>
+                <p style="font-size:12px; color:#9ca3af;">Сцена, колонны и зрительный зал. Ближний бой.</p>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn btn-accent" style="flex:2; padding:12px;" id="btn-start-match">НАЧАТЬ БОЙ НА ВЫБРАННОЙ КАРТЕ</button>
+            <button class="btn" style="flex:1;" id="btn-return-lobby">В лобби</button>
+        </div>
+    </div>
+</div>
 <script>
 // ================= ЧАСТЬ 2: ЯДРО ДВИЖКА И КАМЕРА 1/3 ЛИЦА =================
 
-// Глобальное состояние игры
 const GAME = {
     started: false,
     location: 'lobby', // 'lobby', 'camp', 'mountains', 'hall'
@@ -208,15 +200,15 @@ const GAME = {
     isAiming: false,
     isReloading: false,
     lastShotTime: 0,
-    colliders: [], // Физические препятствия (AABB)
-    mapObjects: [], // Объекты текущей карты для очистки при смене
+    colliders: [],
+    mapObjects: [],
     bots: [],
     remotePlayers: {},
     tracers: [],
-    shopZone: new THREE.Vector3(0, 1.5, -12) // Координаты витрины магазина в лобби
+    shopZone: new THREE.Vector3(0, 1.5, -10)
 };
 
-// Инициализация рендерера с тенями и сглаживанием
+// Инициализация рендерера с тенями
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -227,20 +219,18 @@ renderer.toneMappingExposure = 1.05;
 renderer.domElement.id = 'game-canvas';
 document.body.appendChild(renderer.domElement);
 
-// Основная сцена
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87a8c6);
 scene.fog = new THREE.FogExp2(0x87a8c6, 0.008);
 
-// Основная камера (используется и для 1-го, и для 3-го лица)
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.05, 400);
 scene.add(camera);
 
-// Отдельный контейнер для рук и оружия от 1-го лица (привязан к камере, чтобы не было клиппинга)
+// Контейнер для рук и оружия от 1-го лица (исключает прохождение ствола сквозь стены)
 const fpRig = new THREE.Group();
 camera.add(fpRig);
 
-// Освещение (Солнце + полусферический рассеянный свет)
+// Освещение
 const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x334155, 0.75);
 scene.add(hemiLight);
 
@@ -259,7 +249,7 @@ dirLight.shadow.camera.bottom = -d;
 dirLight.shadow.bias = -0.0005;
 scene.add(dirLight);
 
-// Состояние локального игрока
+// Параметры локального игрока
 const player = {
     pos: new THREE.Vector3(0, 1.75, 10),
     vel: new THREE.Vector3(0, 0, 0),
@@ -271,11 +261,11 @@ const player = {
     weaponKey: 'ak74',
     ammo: {},
     reserve: {},
-    meshGroup: null, // 3D-тело для вида от 3-го лица
+    meshGroup: null,
     walkCycle: 0
 };
 
-// Состояние клавиш
+// Управление с клавиатуры
 const keys = {};
 window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
@@ -311,7 +301,7 @@ function toggleCameraMode() {
     }
 }
 
-// Управление мышью (Pointer Lock)
+// Захват мыши (Pointer Lock)
 renderer.domElement.addEventListener('click', () => {
     if (GAME.started && document.querySelectorAll('.modal:not(.hidden)').length === 0) {
         renderer.domElement.requestPointerLock();
@@ -330,7 +320,7 @@ document.addEventListener('mousemove', (e) => {
     player.pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, player.pitch));
 });
 
-// Полный экран и кнопки UI
+// Полноэкранный режим и верхние кнопки
 document.getElementById('btn-fullscreen').addEventListener('click', () => {
     if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -353,7 +343,6 @@ function closeModals() {
     if (GAME.started) renderer.domElement.requestPointerLock();
 }
 
-// Адаптация под размер окна
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -368,7 +357,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
     const ctx = canvas.getContext('2d');
 
     if (type === 'gun_metal') {
-        // Воронёная оружейная сталь с микроцарапинами
         ctx.fillStyle = '#1e2229';
         ctx.fillRect(0, 0, 512, 512);
         for (let i = 0; i < 4000; i++) {
@@ -383,7 +371,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
             ctx.stroke();
         }
     } else if (type === 'gun_wood') {
-        // Лакированный оружейный орех (приклад и цевьё АК/СВД)
         const grad = ctx.createLinearGradient(0, 0, 512, 0);
         grad.addColorStop(0, '#5c2c16');
         grad.addColorStop(0.5, '#7a3b1e');
@@ -399,7 +386,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
             ctx.stroke();
         }
     } else if (type === 'gun_polymer') {
-        // Тактический шершавый полимер (MP5, M4A1, пистолет)
         ctx.fillStyle = '#14171c';
         ctx.fillRect(0, 0, 512, 512);
         for (let i = 0; i < 12000; i++) {
@@ -407,7 +393,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
             ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
         }
     } else if (type === 'concrete') {
-        // Бетон с зернистостью и стыками плит
         ctx.fillStyle = '#64748b';
         ctx.fillRect(0, 0, 512, 512);
         for (let i = 0; i < 15000; i++) {
@@ -419,7 +404,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
         ctx.lineWidth = 3;
         ctx.strokeRect(2, 2, 508, 508);
     } else if (type === 'grass') {
-        // Земля и трава для лагеря
         ctx.fillStyle = '#365314';
         ctx.fillRect(0, 0, 512, 512);
         for (let i = 0; i < 18000; i++) {
@@ -427,7 +411,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
             ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 6);
         }
     } else if (type === 'rock') {
-        // Скальная порода для горной карты
         ctx.fillStyle = '#57534e';
         ctx.fillRect(0, 0, 512, 512);
         for (let i = 0; i < 900; i++) {
@@ -438,7 +421,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
             ctx.fill();
         }
     } else if (type === 'parquet') {
-        // Паркет и ковровое покрытие для Концертного Зала
         ctx.fillStyle = '#451a03';
         ctx.fillRect(0, 0, 512, 512);
         for (let y = 0; y < 512; y += 32) {
@@ -448,7 +430,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
             ctx.fillRect(0, y + 30, 512, 2);
         }
     } else if (type === 'camo') {
-        // Камуфляж формы бойцов
         ctx.fillStyle = '#2f3e2e';
         ctx.fillRect(0, 0, 512, 512);
         const colors = ['#1e291e', '#4b5842', '#3a3226'];
@@ -468,7 +449,6 @@ function createProceduralTexture(type, repeatX = 1, repeatY = 1) {
     return tex;
 }
 
-// Библиотека готовых PBR-материалов
 const MATS = {
     gunMetal: new THREE.MeshStandardMaterial({
         map: createProceduralTexture('gun_metal'),
@@ -498,18 +478,16 @@ const MATS = {
     grass: new THREE.MeshStandardMaterial({ map: createProceduralTexture('grass', 24, 24), roughness: 0.92 }),
     rock: new THREE.MeshStandardMaterial({ map: createProceduralTexture('rock', 8, 8), bumpMap: createProceduralTexture('rock', 8, 8), bumpScale: 0.15, roughness: 0.9 }),
     parquet: new THREE.MeshStandardMaterial({ map: createProceduralTexture('parquet', 16, 16), roughness: 0.45, metalness: 0.1 }),
-    woodCrate: new THREE.MeshStandardMaterial({ map: createProceduralTexture('gun_wood', 2, 2), roughness: 0.75 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.1 })
+    woodCrate: new THREE.MeshStandardMaterial({ map: createProceduralTexture('gun_wood', 2, 2), roughness: 0.75 })
 };
-// ================= ЧАСТЬ 4: ОРУЖИЕ И ДВУРУЧНЫЙ ХВАТ БЕЗ КЛИППИНГА =================
+// ================= ЧАСТЬ 4: ОРУЖИЕ И ДВУРУЧНЫЙ ХВАТ =================
 
 const WEAPONS = {
     pistol: {
         name: 'Глок-17 (Пистолет)',
-        type: 'pistol',
         twoHanded: false,
         damage: 26,
-        fireRate: 210, // мс между выстрелами
+        fireRate: 210,
         magSize: 17,
         reserveMax: 85,
         reloadTime: 1300,
@@ -518,11 +496,10 @@ const WEAPONS = {
         zoomFov: 65,
         hipPos: new THREE.Vector3(0.24, -0.22, -0.45),
         aimPos: new THREE.Vector3(0.0, -0.135, -0.40),
-        desc: 'Лёгкий полуавтоматический пистолет. Быстрое прицеливание и высокая мобильность.'
+        desc: 'Лёгкий пистолет. Быстрое прицеливание и высокая мобильность.'
     },
     mp5: {
         name: 'HK MP5A3 (ПП)',
-        type: 'smg',
         twoHanded: true,
         damage: 22,
         fireRate: 85,
@@ -534,11 +511,10 @@ const WEAPONS = {
         zoomFov: 58,
         hipPos: new THREE.Vector3(0.22, -0.21, -0.48),
         aimPos: new THREE.Vector3(0.0, -0.142, -0.42),
-        desc: 'Пистолет-пулемёт с высокой скорострельностью. Удерживается двумя руками, идеален для Концертного зала.'
+        desc: 'Пистолет-пулемёт с двуручным хватом. Высокая скорострельность.'
     },
     ak74: {
         name: 'АК-74М (Штурмовая)',
-        type: 'rifle',
         twoHanded: true,
         damage: 34,
         fireRate: 115,
@@ -550,11 +526,10 @@ const WEAPONS = {
         zoomFov: 52,
         hipPos: new THREE.Vector3(0.23, -0.22, -0.52),
         aimPos: new THREE.Vector3(0.0, -0.148, -0.44),
-        desc: 'Надёжная штурмовая винтовка с деревянным цевьём и прикладом. Двуручный хват, высокий урон.'
+        desc: 'Штурмовая винтовка с деревянным цевьём и двуручным хватом.'
     },
     m4a1: {
-        name: 'M4A1 Тактический (Штурмовая)',
-        type: 'rifle',
+        name: 'M4A1 (Штурмовая)',
         twoHanded: true,
         damage: 31,
         fireRate: 100,
@@ -566,11 +541,10 @@ const WEAPONS = {
         zoomFov: 50,
         hipPos: new THREE.Vector3(0.23, -0.22, -0.52),
         aimPos: new THREE.Vector3(0.0, -0.152, -0.44),
-        desc: 'Карабин с планками Пикатинни и коллиматором. Мягкая отдача и высокая точность.'
+        desc: 'Тактический карабин с коллиматором и передней рукоятью.'
     },
     svd: {
         name: 'СВД (Снайперская)',
-        type: 'sniper',
         twoHanded: true,
         damage: 88,
         fireRate: 850,
@@ -582,20 +556,17 @@ const WEAPONS = {
         zoomFov: 22,
         hipPos: new THREE.Vector3(0.25, -0.23, -0.58),
         aimPos: new THREE.Vector3(0.0, -0.155, -0.45),
-        desc: 'Снайперская винтовка Драгунова с оптическим прицелом ПСО-1. Смертоносна в горах.'
+        desc: 'Снайперская винтовка с оптикой ПСО-1 и двуручным хватом.'
     }
 };
 
-// Инициализация боезапаса игрока
 Object.keys(WEAPONS).forEach(k => {
     player.ammo[k] = WEAPONS[k].magSize;
     player.reserve[k] = WEAPONS[k].reserveMax;
 });
 
-// Сборка детализированной 3D-модели оружия (возвращает группу + точки хвата для кистей рук)
 function buildWeaponMesh(key) {
     const gun = new THREE.Group();
-    // Точки привязки кистей (чтобы руки держали оружие строго за рукоять и цевьё, без клиппинга)
     let rightGripPos = new THREE.Vector3(0, -0.06, 0.08);
     let leftGripPos = new THREE.Vector3(0, -0.04, -0.16);
     let muzzlePos = new THREE.Vector3(0, 0.02, -0.45);
@@ -610,92 +581,54 @@ function buildWeaponMesh(key) {
     };
 
     if (key === 'pistol') {
-        // Затвор и рамка
         addPart(new THREE.BoxGeometry(0.032, 0.036, 0.21), MATS.gunMetal, 0, 0.015, -0.02);
         addPart(new THREE.BoxGeometry(0.030, 0.020, 0.20), MATS.gunPolymer, 0, -0.01, -0.02);
-        // Рукоятка под углом
         addPart(new THREE.BoxGeometry(0.029, 0.11, 0.045), MATS.gunPolymer, 0, -0.065, 0.055, 0.22);
-        // Ствол и мушка
         addPart(new THREE.CylinderGeometry(0.007, 0.007, 0.04, 12), MATS.gunMetal, 0, 0.018, -0.13, Math.PI / 2);
-        addPart(new THREE.BoxGeometry(0.004, 0.01, 0.012), MATS.gunMetal, 0, 0.038, -0.11);
         rightGripPos.set(0, -0.065, 0.055);
-        leftGripPos.set(-0.022, -0.075, 0.045); // Поддержка снизу второй ладонью
+        leftGripPos.set(-0.022, -0.075, 0.045);
         muzzlePos.set(0, 0.018, -0.15);
-
     } else if (key === 'mp5') {
-        // Ствольная коробка
         addPart(new THREE.BoxGeometry(0.042, 0.055, 0.34), MATS.gunMetal, 0, 0.01, -0.04);
-        // Цевьё (хват левой руки)
         addPart(new THREE.CylinderGeometry(0.024, 0.026, 0.16, 12), MATS.gunPolymer, 0, -0.005, -0.19, Math.PI / 2);
-        // Ствол и пламегаситель
         addPart(new THREE.CylinderGeometry(0.009, 0.009, 0.12, 12), MATS.gunMetal, 0, 0.012, -0.31, Math.PI / 2);
-        // Пистолетная рукоять
         addPart(new THREE.BoxGeometry(0.032, 0.11, 0.046), MATS.gunPolymer, 0, -0.065, 0.06, 0.25);
-        // Изогнутый магазин 9мм
         addPart(new THREE.BoxGeometry(0.024, 0.15, 0.038), MATS.gunMetal, 0, -0.085, -0.06, -0.18);
-        // Выдвижной приклад
         addPart(new THREE.BoxGeometry(0.036, 0.075, 0.18), MATS.gunPolymer, 0, -0.005, 0.21);
-        // Кольцевой прицел
-        addPart(new THREE.TorusGeometry(0.012, 0.003, 8, 16), MATS.gunMetal, 0, 0.05, -0.24);
         rightGripPos.set(0, -0.065, 0.06);
         leftGripPos.set(0, -0.022, -0.19);
         muzzlePos.set(0, 0.012, -0.37);
-
     } else if (key === 'ak74') {
-        // Ствольная коробка
         addPart(new THREE.BoxGeometry(0.044, 0.058, 0.36), MATS.gunMetal, 0, 0.01, -0.02);
-        // Деревянное цевьё и газоотводная трубка
         addPart(new THREE.BoxGeometry(0.042, 0.048, 0.19), MATS.gunWood, 0, -0.002, -0.23);
         addPart(new THREE.CylinderGeometry(0.011, 0.011, 0.18, 12), MATS.gunMetal, 0, 0.028, -0.23, Math.PI / 2);
-        // Длинный нарезной ствол с ДТК
         addPart(new THREE.CylinderGeometry(0.009, 0.009, 0.24, 12), MATS.gunMetal, 0, 0.01, -0.42, Math.PI / 2);
-        addPart(new THREE.CylinderGeometry(0.013, 0.013, 0.05, 12), MATS.gunMetal, 0, 0.01, -0.53, Math.PI / 2);
-        // Деревянный приклад
         addPart(new THREE.BoxGeometry(0.038, 0.085, 0.24), MATS.gunWood, 0, -0.015, 0.27, -0.06);
-        // Рукоять и рожок 5.45
         addPart(new THREE.BoxGeometry(0.032, 0.11, 0.046), MATS.gunPolymer, 0, -0.065, 0.08, 0.26);
         addPart(new THREE.BoxGeometry(0.028, 0.17, 0.052), MATS.gunPolymer, 0, -0.095, -0.07, -0.24);
-        // Мушка
-        addPart(new THREE.BoxGeometry(0.006, 0.024, 0.015), MATS.gunMetal, 0, 0.032, -0.49);
         rightGripPos.set(0, -0.065, 0.08);
         leftGripPos.set(0, -0.024, -0.23);
         muzzlePos.set(0, 0.01, -0.56);
-
     } else if (key === 'm4a1') {
-        // Аппер и ловер ресиверы
         addPart(new THREE.BoxGeometry(0.044, 0.062, 0.34), MATS.gunMetal, 0, 0.01, -0.02);
-        // Тактическое цевьё RIS с планками
         addPart(new THREE.BoxGeometry(0.048, 0.052, 0.22), MATS.gunPolymer, 0, 0.008, -0.24);
-        // Ствол и пламегаситель
         addPart(new THREE.CylinderGeometry(0.009, 0.009, 0.20, 12), MATS.gunMetal, 0, 0.012, -0.42, Math.PI / 2);
-        // Телескопический приклад
-        addPart(new THREE.CylinderGeometry(0.016, 0.016, 0.20, 12), MATS.gunMetal, 0, 0.012, 0.23, Math.PI / 2);
         addPart(new THREE.BoxGeometry(0.038, 0.095, 0.11), MATS.gunPolymer, 0, -0.005, 0.29);
-        // Рукоять, тактическая передняя ручка и магазин STANAG
         addPart(new THREE.BoxGeometry(0.032, 0.11, 0.046), MATS.gunPolymer, 0, -0.065, 0.08, 0.25);
         addPart(new THREE.CylinderGeometry(0.014, 0.014, 0.08, 10), MATS.gunPolymer, 0, -0.045, -0.24);
         addPart(new THREE.BoxGeometry(0.026, 0.16, 0.054), MATS.gunMetal, 0, -0.09, -0.07, -0.12);
-        // Коллиматорный прицел сверху
         addPart(new THREE.BoxGeometry(0.036, 0.032, 0.07), MATS.gunMetal, 0, 0.056, -0.03);
         rightGripPos.set(0, -0.065, 0.08);
         leftGripPos.set(0, -0.045, -0.24);
         muzzlePos.set(0, 0.012, -0.52);
-
     } else if (key === 'svd') {
-        // Удлинённая ствольная коробка
         addPart(new THREE.BoxGeometry(0.042, 0.056, 0.42), MATS.gunMetal, 0, 0.01, -0.02);
-        // Вентилируемое деревянное цевьё
         addPart(new THREE.BoxGeometry(0.040, 0.046, 0.26), MATS.gunWood, 0, 0.002, -0.30);
-        // Длинный снайперский ствол
         addPart(new THREE.CylinderGeometry(0.009, 0.010, 0.36, 12), MATS.gunMetal, 0, 0.014, -0.58, Math.PI / 2);
-        // Рамочный ортопедический приклад СВД
         addPart(new THREE.BoxGeometry(0.036, 0.09, 0.26), MATS.gunWood, 0, -0.015, 0.28);
         addPart(new THREE.BoxGeometry(0.032, 0.11, 0.045), MATS.gunWood, 0, -0.065, 0.11, 0.24);
-        // Магазин на 10 патронов
         addPart(new THREE.BoxGeometry(0.026, 0.11, 0.062), MATS.gunMetal, 0, -0.068, -0.08, -0.08);
-        // Оптический прицел ПСО-1
         addPart(new THREE.CylinderGeometry(0.018, 0.016, 0.22, 16), MATS.gunMetal, -0.015, 0.065, 0.02, Math.PI / 2);
-        addPart(new THREE.CylinderGeometry(0.023, 0.018, 0.05, 16), MATS.gunMetal, -0.015, 0.065, -0.10, Math.PI / 2);
         rightGripPos.set(0, -0.065, 0.11);
         leftGripPos.set(0, -0.024, -0.28);
         muzzlePos.set(0, 0.014, -0.76);
@@ -704,75 +637,54 @@ function buildWeaponMesh(key) {
     return { mesh: gun, rightGripPos, leftGripPos, muzzlePos };
 }
 
-// Сборка рук от 1-го лица (с правильной геометрией предплечий и кистей в перчатках, чтобы не было клиппинга)
 const fpWeaponHolder = new THREE.Group();
 fpRig.add(fpWeaponHolder);
-
 let currentFpWeaponObj = null;
 
-function equipFirstPersonWeapon(key) {
-    while (fpWeaponHolder.children.length > 0) {
-        fpWeaponHolder.remove(fpWeaponHolder.children[0]);
-    }
-    const built = buildWeaponMesh(key);
-    currentFpWeaponObj = built;
-    fpWeaponHolder.add(built.mesh);
-
-    // Правая рука (плечо -> кисть на пистолетной рукояти)
-    const rArm = createArmSegment(new THREE.Vector3(0.24, -0.26, 0.32), built.rightGripPos);
-    fpWeaponHolder.add(rArm);
-
-    // Левая рука (все ПП, штурмовки и снайперки держатся строго двумя руками за цевьё)
-    const lArm = createArmSegment(new THREE.Vector3(-0.26, -0.24, 0.28), built.leftGripPos);
-    fpWeaponHolder.add(lArm);
-
-    fpWeaponHolder.position.copy(WEAPONS[key].hipPos);
-    updateWeaponHUD();
-}
-
-// Вспомогательная функция создания руки с перчаткой от плеча до точки хвата без клиппинга
 function createArmSegment(shoulderPos, gripPos) {
     const armGroup = new THREE.Group();
-
-    // Кисть в тактической перчатке обхватывает рукоять/цевьё снизу и с боков
     const hand = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.048, 0.065), MATS.glove);
     hand.position.copy(gripPos);
-    hand.position.y -= 0.012; // Смещение чуть ниже оси ствола, чтобы пальцы не торчали сверху
+    hand.position.y -= 0.012;
     armGroup.add(hand);
 
-    // Предплечье в камуфляжном рукаве соединяет запястье и плечо
     const wristPos = hand.position.clone().add(new THREE.Vector3(0, -0.015, 0.04));
     const dir = new THREE.Vector3().subVectors(wristPos, shoulderPos);
-    const len = dir.length();
-
-    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, len, 12), MATS.camo);
+    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, dir.length(), 12), MATS.camo);
     forearm.position.copy(shoulderPos).addScaledVector(dir, 0.5);
     forearm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
     armGroup.add(forearm);
-
     return armGroup;
+}
+
+function equipFirstPersonWeapon(key) {
+    while (fpWeaponHolder.children.length > 0) fpWeaponHolder.remove(fpWeaponHolder.children[0]);
+    const built = buildWeaponMesh(key);
+    currentFpWeaponObj = built;
+    fpWeaponHolder.add(built.mesh);
+    fpWeaponHolder.add(createArmSegment(new THREE.Vector3(0.24, -0.26, 0.32), built.rightGripPos));
+    fpWeaponHolder.add(createArmSegment(new THREE.Vector3(-0.26, -0.24, 0.28), built.leftGripPos));
+    fpWeaponHolder.position.copy(WEAPONS[key].hipPos);
+    updateWeaponHUD();
 }
 // ================= ЧАСТЬ 5: 3D-МОДЕЛЬ БОЙЦА (3-Е ЛИЦО, БОТЫ И СЕТЬ) =================
 
 function createCharacterModel(weaponKey = 'ak74', isEnemy = false) {
     const root = new THREE.Group();
-
-    // Торс и форма
     const torsoMat = isEnemy
         ? new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.7 })
         : MATS.camo;
+
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.26), torsoMat);
     torso.position.y = 1.15;
     torso.castShadow = true;
     root.add(torso);
 
-    // Разгрузочный бронежилет
     const vest = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.44, 0.30), MATS.gunPolymer);
     vest.position.y = 1.20;
     vest.castShadow = true;
     root.add(vest);
 
-    // Голова и тактический шлем
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), MATS.skin);
     head.position.y = 1.62;
     head.castShadow = true;
@@ -783,10 +695,8 @@ function createCharacterModel(weaponKey = 'ak74', isEnemy = false) {
         MATS.gunPolymer
     );
     helmet.position.y = 1.63;
-    helmet.castShadow = true;
     root.add(helmet);
 
-    // Ноги (с точкой вращения в бедре для анимации бега)
     const createLeg = (xOffset) => {
         const legPivot = new THREE.Group();
         legPivot.position.set(xOffset, 0.84, 0);
@@ -805,43 +715,32 @@ function createCharacterModel(weaponKey = 'ak74', isEnemy = false) {
     const leftLeg = createLeg(-0.13);
     const rightLeg = createLeg(0.13);
 
-    // Контейнер верхней части (оружие + обе руки с двуручным хватом)
     const upperAimPivot = new THREE.Group();
     upperAimPivot.position.set(0, 1.38, 0);
     root.add(upperAimPivot);
 
     function setCharacterWeapon(wKey) {
-        while (upperAimPivot.children.length > 0) {
-            upperAimPivot.remove(upperAimPivot.children[0]);
-        }
+        while (upperAimPivot.children.length > 0) upperAimPivot.remove(upperAimPivot.children[0]);
         const built = buildWeaponMesh(wKey);
         built.mesh.position.set(0.16, -0.05, -0.32);
         upperAimPivot.add(built.mesh);
 
-        // Координаты точек хвата относительно плечевого пояса
         const rGripWorld = built.rightGripPos.clone().add(built.mesh.position);
         const lGripWorld = built.leftGripPos.clone().add(built.mesh.position);
-
-        // Правая рука от правого плеча до рукояти
         upperAimPivot.add(createArmSegment(new THREE.Vector3(0.26, -0.02, 0), rGripWorld));
-        // Левая рука от левого плеча до цевья (двуручный хват)
         upperAimPivot.add(createArmSegment(new THREE.Vector3(-0.26, -0.02, 0), lGripWorld));
-
         root.userData.muzzleOffset = built.muzzlePos.clone().add(built.mesh.position);
     }
 
     setCharacterWeapon(weaponKey);
-
     root.userData.leftLeg = leftLeg;
     root.userData.rightLeg = rightLeg;
     root.userData.upperAimPivot = upperAimPivot;
     root.userData.setWeapon = setCharacterWeapon;
     root.userData.walkTime = 0;
-
     return root;
 }
 
-// Анимация шага персонажа в 3-м лице
 function animateCharacterLimbs(charGroup, speed, dt) {
     if (!charGroup) return;
     if (speed > 0.2) {
@@ -855,20 +754,17 @@ function animateCharacterLimbs(charGroup, speed, dt) {
     }
 }
 
-// Модель локального игрока для вида от 3-го лица
 player.meshGroup = createCharacterModel(player.weaponKey, false);
 player.meshGroup.visible = false;
 scene.add(player.meshGroup);
 // ================= ЧАСТЬ 6: СТРОИТЕЛЬ УРОВНЕЙ И 3D-ЛОББИ =================
 
-// Очистка текущей локации перед загрузкой новой карты
 function clearCurrentWorld() {
     GAME.mapObjects.forEach(obj => scene.remove(obj));
     GAME.mapObjects = [];
     GAME.colliders = [];
 }
 
-// Добавление 3D-блока с автоматическим расчётом AABB-коллизии
 function addWorldBox(w, h, d, x, y, z, mat, isSolid = true) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     mesh.position.set(x, y, z);
@@ -887,7 +783,6 @@ function addWorldBox(w, h, d, x, y, z, mat, isSolid = true) {
     return mesh;
 }
 
-// Генерация карточек оружия в окне магазина
 function initShopUI() {
     const list = document.getElementById('weapon-list');
     list.innerHTML = '';
@@ -922,7 +817,6 @@ function selectWeapon(key) {
     }
 }
 
-// Построение локации «ЛОББИ» (база, витрина магазина оружия и мишени)
 function buildLobbyLevel() {
     clearCurrentWorld();
     GAME.location = 'lobby';
@@ -930,21 +824,21 @@ function buildLobbyLevel() {
     scene.fog = new THREE.FogExp2(0x7dd3fc, 0.007);
     document.getElementById('location-label').innerHTML = 'Локация: <b>ЛОББИ (Оружейный склад)</b>';
 
-    // Пол ангара/базы и периметр стен
+    // Пол и стены лобби
     addWorldBox(60, 1, 60, 0, -0.5, 0, MATS.concrete, true);
     addWorldBox(60, 8, 1, 0, 4, -30, MATS.concrete, true);
     addWorldBox(60, 8, 1, 0, 4, 30, MATS.concrete, true);
     addWorldBox(1, 8, 60, -30, 4, 0, MATS.concrete, true);
     addWorldBox(1, 8, 60, 30, 4, 0, MATS.concrete, true);
 
-    // Оружейный магазин (стойка + навес + витрина со стволами)
+    // Витрина оружейного магазина
     GAME.shopZone.set(0, 1.5, -10);
-    addWorldBox(10, 1.1, 2.2, 0, 0.55, -12, MATS.woodCrate, true); // Прилавок
-    addWorldBox(11, 0.3, 4.5, 0, 4.2, -12, MATS.gunPolymer, false); // Козырёк магазина
+    addWorldBox(10, 1.1, 2.2, 0, 0.55, -12, MATS.woodCrate, true);
+    addWorldBox(11, 0.3, 4.5, 0, 4.2, -12, MATS.gunPolymer, false);
     addWorldBox(0.3, 4.2, 0.3, -5, 2.1, -13.5, MATS.gunMetal, true);
     addWorldBox(0.3, 4.2, 0.3, 5, 2.1, -13.5, MATS.gunMetal, true);
 
-    // Демонстрационные образцы оружия на стойке магазина
+    // Образцы оружия на прилавке магазина
     const displayKeys = ['pistol', 'mp5', 'ak74', 'm4a1', 'svd'];
     displayKeys.forEach((k, idx) => {
         const sample = buildWeaponMesh(k).mesh;
@@ -955,19 +849,18 @@ function buildLobbyLevel() {
         GAME.mapObjects.push(sample);
     });
 
-    // Стрельбище справа (мишени для проверки отдачи и кучности)
+    // Стрельбище с мишенями справа
     for (let i = 0; i < 4; i++) {
         const targetMat = new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xef4444 : 0xf59e0b });
         addWorldBox(1.2, 1.6, 0.2, 14 + i * 3.5, 1.4, -18 - i * 2, targetMat, true);
         addWorldBox(0.2, 1.0, 0.2, 14 + i * 3.5, 0.5, -18 - i * 2, MATS.gunMetal, true);
     }
 
-    // Декоративные укрытия для разминки в лобби
+    // Ящики и укрытия для разминки
     addWorldBox(2.4, 1.4, 2.4, -10, 0.7, 2, MATS.woodCrate, true);
     addWorldBox(2.4, 2.6, 2.4, -12.6, 1.3, 2, MATS.woodCrate, true);
     addWorldBox(3.5, 1.5, 1.5, 8, 0.75, 6, MATS.concrete, true);
 
-    // Точка спавна игрока в лобби
     player.pos.set(0, 1.75, 8);
     player.vel.set(0, 0, 0);
     player.hp = 100;
@@ -975,7 +868,6 @@ function buildLobbyLevel() {
 }
 // ================= ЧАСТЬ 7: БОЕВЫЕ КАРТЫ (ЛАГЕРЬ, ГОРЫ, КОНЦЕРТНЫЙ ЗАЛ) =================
 
-// Точки возрождения на картах (для 2–5 участников)
 const SPAWN_POINTS = [
     new THREE.Vector3(-24, 2.0, -24),
     new THREE.Vector3(24, 2.0, 24),
@@ -984,7 +876,7 @@ const SPAWN_POINTS = [
     new THREE.Vector3(0, 2.0, 0)
 ];
 
-// Карта 1: «ЛАГЕРЬ» (палатки, смотровые вышки, ящики и баррикады)
+// Карта 1: «ЛАГЕРЬ»
 function buildCampMap() {
     clearCurrentWorld();
     GAME.location = 'camp';
@@ -992,45 +884,37 @@ function buildCampMap() {
     scene.fog = new THREE.FogExp2(0x6ba3be, 0.008);
     document.getElementById('location-label').innerHTML = 'Карта: <b>ЛАГЕРЬ</b>';
 
-    // Земля и ограждение периметра
     addWorldBox(90, 1, 90, 0, -0.5, 0, MATS.grass, true);
     addWorldBox(90, 7, 1, 0, 3.5, -45, MATS.woodCrate, true);
     addWorldBox(90, 7, 1, 0, 3.5, 45, MATS.woodCrate, true);
     addWorldBox(1, 7, 90, -45, 3.5, 0, MATS.woodCrate, true);
     addWorldBox(1, 7, 90, 45, 3.5, 0, MATS.woodCrate, true);
 
-    // Военные палатки (стены + двускатные крыши)
+    // Военные палатки
     const tentCoords = [[-16, -14], [16, 14], [-16, 16], [16, -16]];
     tentCoords.forEach(([tx, tz]) => {
         addWorldBox(0.3, 2.8, 7, tx - 2.6, 1.4, tz, MATS.camo, true);
         addWorldBox(0.3, 2.8, 7, tx + 2.6, 1.4, tz, MATS.camo, true);
         addWorldBox(5.6, 0.3, 7.4, tx, 2.9, tz, MATS.camo, true);
-        // Ящики внутри и снаружи палаток
         addWorldBox(1.5, 1.2, 1.5, tx, 0.6, tz + 4.5, MATS.woodCrate, true);
     });
 
-    // Центральный штабной блок и смотровая вышка
+    // Штабной блок и смотровая вышка с пандусом
     addWorldBox(6, 3.2, 6, 0, 1.6, -10, MATS.concrete, true);
-    addWorldBox(5, 0.4, 5, 0, 4.5, 12, MATS.woodCrate, true); // Платформа вышки
+    addWorldBox(5, 0.4, 5, 0, 4.5, 12, MATS.woodCrate, true);
     addWorldBox(0.4, 4.5, 0.4, -2.2, 2.25, 9.8, MATS.gunMetal, true);
     addWorldBox(0.4, 4.5, 0.4, 2.2, 2.25, 9.8, MATS.gunMetal, true);
     addWorldBox(0.4, 4.5, 0.4, -2.2, 2.25, 14.2, MATS.gunMetal, true);
     addWorldBox(0.4, 4.5, 0.4, 2.2, 2.25, 14.2, MATS.gunMetal, true);
-    // Пандус на вышку
     for (let s = 0; s < 9; s++) {
         addWorldBox(2.2, 0.5, 1.0, 0, 0.25 + s * 0.5, 15.2 + s * 0.85, MATS.woodCrate, true);
     }
 
-    // Укрытия и баррикады по всей карте
-    const crates = [
-        [-8, 0], [8, 0], [0, 22], [0, -24], [-28, 0], [28, 0], [-12, -26], [12, 26]
-    ];
-    crates.forEach(([cx, cz]) => {
-        addWorldBox(2.6, 1.5, 1.8, cx, 0.75, cz, MATS.woodCrate, true);
-    });
+    const crates = [[-8, 0], [8, 0], [0, 22], [0, -24], [-28, 0], [28, 0], [-12, -26], [12, 26]];
+    crates.forEach(([cx, cz]) => addWorldBox(2.6, 1.5, 1.8, cx, 0.75, cz, MATS.woodCrate, true));
 }
 
-// Карта 2: «ГОРЫ» (скальные массивы, ущелье, снайперские уступы)
+// Карта 2: «ГОРЫ»
 function buildMountainsMap() {
     clearCurrentWorld();
     GAME.location = 'mountains';
@@ -1038,14 +922,12 @@ function buildMountainsMap() {
     scene.fog = new THREE.FogExp2(0x93c5fd, 0.0065);
     document.getElementById('location-label').innerHTML = 'Карта: <b>ГОРЫ</b>';
 
-    // Каменистое плато и высокие горные хребты по краям
     addWorldBox(100, 1, 100, 0, -0.5, 0, MATS.rock, true);
     addWorldBox(100, 18, 4, 0, 9, -50, MATS.rock, true);
     addWorldBox(100, 18, 4, 0, 9, 50, MATS.rock, true);
     addWorldBox(4, 18, 100, -50, 9, 0, MATS.rock, true);
     addWorldBox(4, 18, 100, 50, 9, 0, MATS.rock, true);
 
-    // Ступенчатые скальные возвышенности (снайперские позиции с подъёмом)
     const ridges = [
         { x: -22, z: 0, w: 12, h: 3.5, d: 18 },
         { x: 22, z: 0, w: 12, h: 3.5, d: 18 },
@@ -1054,24 +936,20 @@ function buildMountainsMap() {
     ];
     ridges.forEach(r => {
         addWorldBox(r.w, r.h, r.d, r.x, r.h / 2, r.z, MATS.rock, true);
-        // Каменные ступени для захода на высоту
         const steps = Math.floor(r.h / 0.55);
         for (let i = 0; i < steps; i++) {
             addWorldBox(3.5, 0.55, 1.2, r.x, 0.275 + i * 0.55, r.z + (r.d / 2) + (steps - i) * 0.9, MATS.rock, true);
         }
     });
 
-    // Валуны и каменные укрытия в центре ущелья
     const boulders = [
         [-8, -10, 4, 2.4, 3], [9, -9, 3.5, 2.2, 4], [-7, 11, 4.5, 2.6, 3],
         [8, 10, 3.8, 2.0, 3.5], [0, 0, 5, 2.8, 5], [-15, 18, 4, 2.2, 4], [15, -18, 4, 2.2, 4]
     ];
-    boulders.forEach(([bx, bz, bw, bh, bd]) => {
-        addWorldBox(bw, bh, bd, bx, bh / 2, bz, MATS.rock, true);
-    });
+    boulders.forEach(([bx, bz, bw, bh, bd]) => addWorldBox(bw, bh, bd, bx, bh / 2, bz, MATS.rock, true));
 }
 
-// Карта 3: «КОНЦЕРТНЫЙ ЗАЛ» (сцена, зрительный зал, колонны и балконы)
+// Карта 3: «КОНЦЕРТНЫЙ ЗАЛ»
 function buildConcertHallMap() {
     clearCurrentWorld();
     GAME.location = 'hall';
@@ -1079,7 +957,6 @@ function buildConcertHallMap() {
     scene.fog = new THREE.FogExp2(0x1e1b4b, 0.011);
     document.getElementById('location-label').innerHTML = 'Карта: <b>КОНЦЕРТНЫЙ ЗАЛ</b>';
 
-    // Паркетный пол, стены и потолок зала
     addWorldBox(76, 1, 86, 0, -0.5, 0, MATS.parquet, true);
     addWorldBox(76, 14, 1, 0, 7, -43, MATS.concrete, true);
     addWorldBox(76, 14, 1, 0, 7, 43, MATS.concrete, true);
@@ -1087,32 +964,28 @@ function buildConcertHallMap() {
     addWorldBox(1, 14, 86, 38, 7, 0, MATS.concrete, true);
     addWorldBox(76, 1, 86, 0, 14.5, 0, MATS.gunPolymer, true);
 
-    // Большая концертная сцена в северной части (-32 по Z)
+    // Сцена и лестницы
     addWorldBox(44, 1.8, 16, 0, 0.9, -33, MATS.woodCrate, true);
-    // Лестницы на сцену слева и справа
     for (let s = 0; s < 4; s++) {
         addWorldBox(4, 0.45, 1.1, -18, 0.225 + s * 0.45, -21.5 - s * 0.9, MATS.woodCrate, true);
         addWorldBox(4, 0.45, 1.1, 18, 0.225 + s * 0.45, -21.5 - s * 0.9, MATS.woodCrate, true);
     }
-    // Акустические колонки и декорации на сцене
     addWorldBox(2.5, 4.5, 2.5, -16, 4.05, -36, MATS.gunPolymer, true);
     addWorldBox(2.5, 4.5, 2.5, 16, 4.05, -36, MATS.gunPolymer, true);
     addWorldBox(5, 1.6, 2, 0, 2.6, -35, MATS.gunMetal, true);
 
-    // Ряды зрительских кресел-укрытий в партере
+    // Ряды кресел и колонны
     const seatMat = new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.75 });
     for (let row = -12; row <= 18; row += 7) {
         addWorldBox(11, 1.15, 1.3, -12, 0.575, row, seatMat, true);
         addWorldBox(11, 1.15, 1.3, 12, 0.575, row, seatMat, true);
     }
-
-    // Несущие колонны по бокам зала
     for (let z = -22; z <= 26; z += 12) {
         addWorldBox(1.8, 14, 1.8, -24, 7, z, MATS.concrete, true);
         addWorldBox(1.8, 14, 1.8, 24, 7, z, MATS.concrete, true);
     }
 
-    // Задний балкон / звукорежиссёрская будка (+34 по Z)
+    // Задний балкон
     addWorldBox(36, 2.6, 8, 0, 1.3, 36, MATS.concrete, true);
     for (let s = 0; s < 5; s++) {
         addWorldBox(3.5, 0.52, 1.0, 0, 0.26 + s * 0.52, 27.5 + s * 0.9, MATS.parquet, true);
@@ -1123,13 +996,11 @@ function buildConcertHallMap() {
 const PLAYER_RADIUS = 0.42;
 const PLAYER_HEIGHT = 1.75;
 
-// Проверка и разрешение коллизий цилиндра игрока с AABB-блоками карты
 function resolvePlayerCollisions(prevPos) {
     player.onGround = false;
 
     for (let i = 0; i < GAME.colliders.length; i++) {
         const b = GAME.colliders[i];
-        // Проверка пересечения по X и Z
         if (player.pos.x + PLAYER_RADIUS > b.minX && player.pos.x - PLAYER_RADIUS < b.maxX &&
             player.pos.z + PLAYER_RADIUS > b.minZ && player.pos.z - PLAYER_RADIUS < b.maxZ) {
 
@@ -1137,7 +1008,6 @@ function resolvePlayerCollisions(prevPos) {
             const headY = player.pos.y + 0.15;
 
             if (headY > b.minY && feetY < b.maxY) {
-                // Автоматический подъём по невысоким ступенькам (до 0.65 м)
                 const stepHeight = b.maxY - feetY;
                 if (stepHeight > 0 && stepHeight <= 0.65 && player.vel.y <= 0.5) {
                     player.pos.y = b.maxY + PLAYER_HEIGHT;
@@ -1146,7 +1016,6 @@ function resolvePlayerCollisions(prevPos) {
                     continue;
                 }
 
-                // Приземление сверху на блок
                 if (prevPos.y - PLAYER_HEIGHT >= b.maxY - 0.15 && player.vel.y <= 0) {
                     player.pos.y = b.maxY + PLAYER_HEIGHT;
                     player.vel.y = 0;
@@ -1154,7 +1023,6 @@ function resolvePlayerCollisions(prevPos) {
                     continue;
                 }
 
-                // Выталкивание по горизонтали (по оси наименьшего проникновения)
                 const overlapLeft = (player.pos.x + PLAYER_RADIUS) - b.minX;
                 const overlapRight = b.maxX - (player.pos.x - PLAYER_RADIUS);
                 const overlapFront = (player.pos.z + PLAYER_RADIUS) - b.minZ;
@@ -1169,7 +1037,6 @@ function resolvePlayerCollisions(prevPos) {
         }
     }
 
-    // Страховочный пол
     if (player.pos.y < PLAYER_HEIGHT) {
         player.pos.y = PLAYER_HEIGHT;
         player.vel.y = 0;
@@ -1177,7 +1044,6 @@ function resolvePlayerCollisions(prevPos) {
     }
 }
 
-// Обработка кнопок мыши (ЛКМ — огонь, ПКМ — прицел)
 let mouseDownLeft = false;
 window.addEventListener('mousedown', (e) => {
     if (!GAME.isLocked) return;
@@ -1203,7 +1069,6 @@ window.addEventListener('mouseup', (e) => {
 });
 window.addEventListener('contextmenu', e => e.preventDefault());
 
-// Перезарядка оружия
 function reloadWeapon() {
     const w = WEAPONS[player.weaponKey];
     if (GAME.isReloading) return;
@@ -1225,7 +1090,6 @@ function reloadWeapon() {
     }, w.reloadTime);
 }
 
-// Визуальный трассер пули
 function spawnBulletTracer(startPos, endPos, color = 0xfef08a) {
     const points = [startPos.clone(), endPos.clone()];
     const geo = new THREE.BufferGeometry().setFromPoints(points);
@@ -1235,7 +1099,6 @@ function spawnBulletTracer(startPos, endPos, color = 0xfef08a) {
     GAME.tracers.push({ mesh: line, life: 0.09 });
 }
 
-// Выстрел локального игрока
 function tryFireWeapon() {
     if (!GAME.started || !GAME.isLocked || GAME.isReloading) return;
     const w = WEAPONS[player.weaponKey];
@@ -1251,12 +1114,10 @@ function tryFireWeapon() {
     player.ammo[player.weaponKey]--;
     updateWeaponHUD();
 
-    // Отдача камеры и подброс ствола
     player.pitch += w.recoil * (GAME.isAiming ? 0.65 : 1.0);
     player.yaw += (Math.random() - 0.5) * w.recoil * 0.5;
     fpWeaponHolder.position.z += 0.045;
 
-    // Расчёт луча выстрела из центра экрана с учётом разброса
     const spread = GAME.isAiming ? w.spread * 0.25 : w.spread;
     const raycaster = new THREE.Raycaster();
     const dir = new THREE.Vector3(
@@ -1268,7 +1129,6 @@ function tryFireWeapon() {
     const origin = camera.position.clone();
     raycaster.set(origin, dir);
 
-    // Определяем точку начала трассера (дуло оружия)
     const muzzleWorld = new THREE.Vector3();
     if (GAME.cameraMode === 'first' && currentFpWeaponObj) {
         muzzleWorld.copy(currentFpWeaponObj.muzzlePos);
@@ -1277,14 +1137,10 @@ function tryFireWeapon() {
         muzzleWorld.copy(player.pos).add(new THREE.Vector3(0, -0.25, 0));
     }
 
-    // Проверка попадания в стены/объекты карты
     let closestDist = 180;
     const envHits = raycaster.intersectObjects(GAME.mapObjects, true);
-    if (envHits.length > 0) {
-        closestDist = envHits[0].distance;
-    }
+    if (envHits.length > 0) closestDist = envHits[0].distance;
 
-    // Проверка попадания в ботов
     let hitEntity = null;
     GAME.bots.forEach(bot => {
         if (bot.hp <= 0) return;
@@ -1295,7 +1151,6 @@ function tryFireWeapon() {
         }
     });
 
-    // Проверка попадания в сетевых игроков Supabase
     Object.values(GAME.remotePlayers).forEach(rp => {
         if (!rp.mesh || rp.hp <= 0) return;
         const hits = raycaster.intersectObject(rp.mesh, true);
@@ -1308,7 +1163,6 @@ function tryFireWeapon() {
     const impactPoint = origin.clone().addScaledVector(dir, closestDist);
     spawnBulletTracer(muzzleWorld, impactPoint, 0xfde047);
 
-    // Нанесение урона при попадании
     if (hitEntity) {
         if (hitEntity.type === 'bot') {
             damageBot(hitEntity.ref, w.damage, GAME.nick);
@@ -1326,13 +1180,11 @@ function tryFireWeapon() {
 const BOT_NAMES = ['Альфа-Бот', 'Беркут', 'Гром', 'Сокол', 'Вектор'];
 const BOT_WEAPONS = ['mp5', 'ak74', 'm4a1', 'svd'];
 
-// Удаление всех ботов при возврате в лобби или перезапуске карты
 function clearBots() {
     GAME.bots.forEach(b => scene.remove(b.mesh));
     GAME.bots = [];
 }
 
-// Спавн нужного числа ботов, чтобы общее число участников (игроки + боты) равнялось match-size (2..5)
 function spawnBotsForMatch() {
     clearBots();
     if (GAME.location === 'lobby') {
@@ -1366,7 +1218,6 @@ function spawnBotsForMatch() {
     updatePlayersCountHUD();
 }
 
-// Нанесение урона боту и возрождение через 3.5 секунды
 function damageBot(bot, dmg, attackerName) {
     if (bot.hp <= 0) return;
     bot.hp -= dmg;
@@ -1386,7 +1237,6 @@ function damageBot(bot, dmg, attackerName) {
     }
 }
 
-// Обновление логики движения и стрельбы ботов каждый кадр
 function updateBots(dt) {
     if (GAME.location === 'lobby') return;
     const now = performance.now();
@@ -1394,7 +1244,6 @@ function updateBots(dt) {
     GAME.bots.forEach(bot => {
         if (bot.hp <= 0) return;
 
-        // Поиск ближайшей живой цели (локальный игрок или другой бот)
         let targetPos = player.hp > 0 ? player.pos.clone() : null;
         let minDist = targetPos ? bot.pos.distanceTo(targetPos) : 999;
 
@@ -1408,7 +1257,6 @@ function updateBots(dt) {
             }
         });
 
-        // Движение и смена направления
         bot.changeDirTimer -= dt;
         if (bot.changeDirTimer <= 0) {
             bot.changeDirTimer = 1.8 + Math.random() * 2.5;
@@ -1426,7 +1274,6 @@ function updateBots(dt) {
         const nextX = bot.pos.x + bot.moveDir.x * botSpeed * dt;
         const nextZ = bot.pos.z + bot.moveDir.z * botSpeed * dt;
 
-        // Простая проверка стен для бота
         let blocked = Math.abs(nextX) > 42 || Math.abs(nextZ) > 42;
         for (let c of GAME.colliders) {
             if (c.maxY > 1.0 && nextX + 0.45 > c.minX && nextX - 0.45 < c.maxX &&
@@ -1447,11 +1294,9 @@ function updateBots(dt) {
 
         bot.mesh.position.set(bot.pos.x, 0, bot.pos.z);
 
-        // Поворот на цель и стрельба при прямой видимости
         if (targetPos) {
             const lookVec = new THREE.Vector3().subVectors(targetPos, bot.pos).setY(0);
-            const targetYaw = Math.atan2(-lookVec.x, -lookVec.z);
-            bot.mesh.rotation.y = targetYaw;
+            bot.mesh.rotation.y = Math.atan2(-lookVec.x, -lookVec.z);
 
             const w = WEAPONS[bot.weaponKey];
             if (minDist < 55 && now - bot.lastShot > w.fireRate * 2.8) {
@@ -1459,7 +1304,6 @@ function updateBots(dt) {
                 const botEye = bot.pos.clone().add(new THREE.Vector3(0, -0.25, 0));
                 const aimDir = new THREE.Vector3().subVectors(targetPos, botEye).normalize();
 
-                // Проверка, не перекрыта ли линия огня стеной
                 const ray = new THREE.Raycaster(botEye, aimDir, 0.5, minDist);
                 const wallHits = ray.intersectObjects(GAME.mapObjects, true);
                 if (wallHits.length === 0) {
@@ -1471,7 +1315,6 @@ function updateBots(dt) {
                     ));
                     spawnBulletTracer(botEye, shotEnd, 0xf87171);
 
-                    // Проверка попадания в игрока
                     if (player.hp > 0 && shotEnd.distanceTo(player.pos) < 0.75) {
                         damageLocalPlayer(Math.round(w.damage * 0.55), bot.name);
                     }
@@ -1487,16 +1330,14 @@ let sbChannel = null;
 const MY_PEER_ID = 'player_' + Math.random().toString(36).substring(2, 9);
 let lastNetSync = 0;
 
-// Подключение к комнате Supabase Realtime
 function initSupabaseMultiplayer(url, key, roomName) {
     if (!url || !key || !window.supabase) return;
     try {
         sbClient = window.supabase.createClient(url.trim(), key.trim());
-        sbChannel = sbClient.channel(roomName || 'duel-arena-1', {
+        sbChannel = sbClient.channel(roomName || 'duel-global-lobby', {
             config: { broadcast: { self: false } }
         });
 
-        // Получение координат и состояния других игроков
         sbChannel.on('broadcast', { event: 'state' }, ({ payload }) => {
             if (!payload || payload.id === MY_PEER_ID) return;
             let rp = GAME.remotePlayers[payload.id];
@@ -1513,7 +1354,7 @@ function initSupabaseMultiplayer(url, key, roomName) {
                     hp: payload.hp ?? 100
                 };
                 GAME.remotePlayers[payload.id] = rp;
-                addKillFeed(`${rp.nick} подключился к комнате`);
+                addKillFeed(`${rp.nick} вошёл в лобби`);
                 if (GAME.location !== 'lobby') spawnBotsForMatch();
                 updatePlayersCountHUD();
             }
@@ -1527,7 +1368,6 @@ function initSupabaseMultiplayer(url, key, roomName) {
             rp.mesh.visible = (rp.hp > 0);
         });
 
-        // Получение выстрелов (отрисовка трассеров других игроков)
         sbChannel.on('broadcast', { event: 'shot' }, ({ payload }) => {
             if (!payload || payload.id === MY_PEER_ID) return;
             spawnBulletTracer(
@@ -1537,14 +1377,12 @@ function initSupabaseMultiplayer(url, key, roomName) {
             );
         });
 
-        // Получение попадания по локальному игроку
         sbChannel.on('broadcast', { event: 'hit' }, ({ payload }) => {
             if (payload && payload.targetId === MY_PEER_ID) {
                 damageLocalPlayer(payload.dmg, payload.attackerNick || 'Соперник');
             }
         });
 
-        // Синхронизация запуска карты для всех в комнате
         sbChannel.on('broadcast', { event: 'start_map' }, ({ payload }) => {
             if (payload && payload.map) {
                 launchBattleMap(payload.map, false);
@@ -1553,12 +1391,12 @@ function initSupabaseMultiplayer(url, key, roomName) {
 
         sbChannel.subscribe((status) => {
             if (status === 'SUBSCRIBED') {
-                addKillFeed('Подключено к сети Supabase!');
+                addKillFeed('Сеть подключена! Вы в общем лобби.');
                 broadcastPlayerState();
             }
         });
     } catch (err) {
-        console.warn('Ошибка инициализации Supabase:', err);
+        console.warn('Ошибка Supabase:', err);
     }
 }
 
@@ -1602,7 +1440,6 @@ function sendNetworkHit(targetId, dmg) {
     });
 }
 
-// Урон по локальному игроку и возрождение
 function damageLocalPlayer(dmg, attackerName) {
     if (GAME.location === 'lobby' || player.hp <= 0) return;
     player.hp = Math.max(0, player.hp - dmg);
@@ -1647,7 +1484,12 @@ function addKillFeed(text) {
     feed.appendChild(item);
     setTimeout(() => item.remove(), 4500);
 }
-// ================= ЧАСТЬ 10Б: КНОПКИ МЕНЮ И ГЛАВНЫЙ ЦИКЛ =================
+// ================= ЧАСТЬ 10Б: ВШИТЫЙ СЕРВЕР И ГЛАВНЫЙ ЦИКЛ =================
+
+// Вшитые данные Supabase (замените фразу в SB_KEY на ваш полный ключ sb_publishable_...)
+const SB_URL = 'https://https://ycdcxsdsckupnknvhwug.supabase.co';
+const SB_KEY = 'sb_publishable_q4syE6pSl3LanXNvOaiFqw_duZ_nKwi';
+const GLOBAL_ROOM = 'duel-global-lobby';
 
 function launchBattleMap(mapName, notifyNetwork = true) {
     GAME.selectedMap = mapName;
@@ -1687,28 +1529,26 @@ document.getElementById('btn-return-lobby').addEventListener('click', () => {
     closeModals();
 });
 
-document.getElementById('btn-enter-lobby').addEventListener('click', () => {
+function startGameSession(isOnline) {
     GAME.nick = document.getElementById('player-nick').value.trim() || 'Боец_01';
     GAME.maxParticipants = parseInt(document.getElementById('match-size').value, 10) || 5;
-
-    const sbUrl = document.getElementById('sb-url').value;
-    const sbKey = document.getElementById('sb-key').value;
-    const roomId = document.getElementById('room-id').value;
 
     initShopUI();
     equipFirstPersonWeapon(player.weaponKey);
     buildLobbyLevel();
     updatePlayersCountHUD();
 
-    if (sbUrl && sbKey) {
-        initSupabaseMultiplayer(sbUrl, sbKey, roomId);
+    if (isOnline) {
+        initSupabaseMultiplayer(SB_URL, SB_KEY, GLOBAL_ROOM);
     }
 
     GAME.started = true;
     closeModals();
-});
+}
 
-// Главный цикл отрисовки и физики
+document.getElementById('btn-play-online').addEventListener('click', () => startGameSession(true));
+document.getElementById('btn-play-offline').addEventListener('click', () => startGameSession(false));
+
 const clock = new THREE.Clock();
 
 function animate() {
@@ -1819,6 +1659,3 @@ animate();
 </script>
 </body>
 </html>
-
-
-
