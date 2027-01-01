@@ -10,16 +10,16 @@
         
         .overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(12, 14, 18, 0.93); display: flex; flex-direction: column;
+            background: rgba(12, 14, 18, 0.92); display: flex; flex-direction: column;
             align-items: center; justify-content: center; z-index: 20;
         }
         .panel {
-            background: #1e2128; padding: 22px; border-radius: 12px; text-align: center;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.85); max-width: 480px; width: 92%; border: 1px solid #333;
+            background: #1e2128; padding: 24px; border-radius: 14px; text-align: center;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.85); max-width: 460px; width: 92%; border: 1px solid #333;
         }
-        h1 { margin: 0 0 12px; color: #ff4655; letter-spacing: 3px; font-size: 32px; text-transform: uppercase; }
+        h1 { margin: 0 0 12px; color: #ff4655; letter-spacing: 3px; font-size: 34px; text-transform: uppercase; }
         select, button, input {
-            padding: 9px 13px; margin: 5px 3px; font-size: 14px; border-radius: 6px; border: none; outline: none;
+            padding: 10px 14px; margin: 5px 3px; font-size: 14px; border-radius: 8px; border: none; outline: none;
         }
         select, input { background: #2c303a; color: white; border: 1px solid #444; }
         button { background: #ff4655; color: white; cursor: pointer; font-weight: bold; transition: 0.15s; }
@@ -28,16 +28,26 @@
         button.blue-btn { background: #3a86ff; }
         button.blue-btn:hover { background: #2667cc; }
 
+        #btn-fullscreen {
+            position: absolute; top: 12px; right: 12px; z-index: 30;
+            background: rgba(30, 33, 40, 0.85); border: 1px solid #555; padding: 8px 12px; font-size: 13px;
+        }
+
         #hud { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: none; z-index: 5; }
         #top-bar {
-            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.7); padding: 7px 18px; border-radius: 8px;
+            position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.75); padding: 8px 20px; border-radius: 8px;
             display: flex; gap: 18px; font-size: 16px; font-weight: bold; border: 1px solid #444; white-space: nowrap;
+        }
+        #lobby-banner {
+            position: absolute; top: 55px; left: 50%; transform: translateX(-50%);
+            background: rgba(255, 190, 11, 0.9); color: #111; padding: 8px 18px; border-radius: 8px;
+            font-weight: bold; font-size: 15px; display: none; text-align: center;
         }
         .blue-txt { color: #4cc9f0; }
         .red-txt { color: #ff4655; }
         #bottom-stats {
-            position: absolute; bottom: 15px; left: 15px; background: rgba(0,0,0,0.7);
+            position: absolute; bottom: 15px; left: 15px; background: rgba(0,0,0,0.75);
             padding: 10px 15px; border-radius: 8px; font-size: 15px; border: 1px solid #333;
         }
         #crosshair {
@@ -64,10 +74,10 @@
         }
 
         #chat-box {
-            position: absolute; top: 55px; left: 15px; width: 250px; pointer-events: auto;
+            position: absolute; top: 95px; left: 15px; width: 250px; pointer-events: auto;
             background: rgba(0,0,0,0.5); border-radius: 6px; padding: 6px; font-size: 12px;
         }
-        #chat-messages { max-height: 85px; overflow-y: auto; margin-bottom: 5px; text-shadow: 1px 1px 1px black; }
+        #chat-messages { max-height: 80px; overflow-y: auto; margin-bottom: 5px; text-shadow: 1px 1px 1px black; }
         #chat-form { display: flex; gap: 4px; }
         #chat-input { width: 100%; padding: 4px 6px; font-size: 12px; margin: 0; background: rgba(30,30,30,0.85); }
 
@@ -91,7 +101,7 @@
             display: flex; align-items: center; justify-content: center; margin: 0; padding: 0;
         }
         .mob-btn:active, .mob-btn.active-toggle { background: rgba(255,70,85,0.65); border-color: #fff; }
-        #btn-fire { background: rgba(255, 70, 85, 0.5); grid-column: span 3; width: 190px; height: 54px; border-radius: 27px; font-size: 15px; }
+        #btn-fire { background: rgba(255, 70, 85, 0.55); grid-column: span 3; width: 190px; height: 54px; border-radius: 27px; font-size: 15px; }
     </style>
     <script>
         const libs = new Array(
@@ -105,34 +115,29 @@
 </head>
 <body>
 
+<button id="btn-fullscreen" onclick="toggleFullScreen()">⛶ Полный экран</button>
+
 <div id="menu" class="overlay">
     <div class="panel">
         <h1>ДУЭЛЬ</h1>
-        <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
-            <div>
-                <label style="font-size:12px; color:#aaa;">Формат (до 15 побед):</label><br>
-                <select id="modeSelect">
-                    <option value="1">1 на 1</option>
-                    <option value="2">2 на 2</option>
-                    <option value="3">3 на 3</option>
-                </select>
-            </div>
-            <div>
-                <label style="font-size:12px; color:#aaa;">Выбор карты:</label><br>
-                <select id="mapSelect">
-                    <option value="liner">Круизный Лайнер</option>
-                    <option value="forest">Лес</option>
-                    <option value="mall">Торговый Центр</option>
-                    <option value="mines">Шахты</option>
-                    <option value="hotel">Отель</option>
-                </select>
-            </div>
+        <p style="font-size: 13px; color: #bbb; margin-top: 0;">
+            1. Выберите карту и зайдите в 3D-Лобби.<br>
+            2. В лобби подойдите и встаньте в светящийся квадрат <b>1×1</b>, <b>2×2</b> или <b>3×3</b> для телепорта на дуэль!
+        </p>
+        <div style="margin: 10px 0;">
+            <label style="font-size:13px; color:#ccc;">Карта для дуэли:</label><br>
+            <select id="mapSelect" style="width: 100%; margin-top: 5px;">
+                <option value="liner">Круизный Лайнер</option>
+                <option value="forest">Лес</option>
+                <option value="mall">Торговый Центр</option>
+                <option value="mines">Шахты</option>
+                <option value="hotel">Отель</option>
+            </select>
         </div>
-        <hr style="border-color: #333; margin: 12px 0;">
-        <button onclick="startSoloBotGame()" style="width: 100%;">Одиночная игра с ботами</button>
-        <hr style="border-color: #333; margin: 12px 0;">
+        <button onclick="enterSoloLobby()" style="width: 100%; font-size: 16px; padding: 12px;">Войти в Лобби (с ботами)</button>
+        <hr style="border-color: #333; margin: 14px 0;">
         <div>
-            <div style="margin-bottom: 5px; font-size: 13px; color: #ccc;">Сетевая игра:</div>
+            <div style="margin-bottom: 5px; font-size: 13px; color: #ccc;">Сетевое лобби с игроками:</div>
             <select id="serverSelect">
                 <option value="1">Сервер #1</option>
                 <option value="2">Сервер #2</option>
@@ -150,7 +155,7 @@
 <div id="shop-modal" class="overlay">
     <div class="panel" style="max-width: 540px;">
         <h2 style="margin: 0 0 5px; color: #ffbe0b;">МАГАЗИН ОРУЖИЯ (Баланс: $<span id="shop-money">0</span>)</h2>
-        <div style="font-size: 12px; color: #aaa;">Первый раунд всегда на Дигле. Нажмите B или кнопку ниже, чтобы закрыть.</div>
+        <div style="font-size: 12px; color: #aaa;">Первый раунд дуэли всегда на Дигле. Нажмите B или кнопку ниже, чтобы закрыть.</div>
         <div class="shop-grid" id="shop-list"></div>
         <button onclick="toggleShop(false)" style="margin-top: 15px; width: 100%;">Вернуться в бой</button>
     </div>
@@ -160,9 +165,11 @@
 <div id="hud">
     <div id="top-bar">
         <span class="blue-txt">СИНИЕ: <span id="score-blue">0</span></span>
-        <span style="color: #aaa; font-size: 14px; align-self: center;">РАУНД <span id="round-num">1</span> (до 15)</span>
+        <span id="mode-indicator" style="color: #ffbe0b; font-size: 14px; align-self: center;">ЛОББИ</span>
         <span class="red-txt">КРАСНЫЕ: <span id="score-red">0</span></span>
     </div>
+
+    <div id="lobby-banner">Встаньте в зелёный (1×1), синий (2×2) или красный (3×3) квадрат на полу!</div>
 
     <div id="chat-box">
         <div id="chat-messages"></div>
@@ -205,13 +212,17 @@
 
     let scene, camera, renderer;
     let mapObjects = new Array();
+    let lobbyPads = new Array();
     let entities = new Array();
     let bullets = new Array();
     let obstacleBoxes = new Array();
-    let isPlaying = false;
+
+    let gameState = 'menu';
     let playerEntity = null;
     let firstPersonRig = null;
     let currentMapId = 'liner';
+    let lastFrameTime = performance.now();
+    let teleportTimer = 0;
 
     let roundNum = 1;
     let scoreBlue = 0;
@@ -233,13 +244,100 @@
     let mobileFire = false;
     let joyMove = { x: 0, y: 0 };
 
+    // --- ЗВУКОВОЙ СИНТЕЗАТОР (WEB AUDIO API) ---
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playShootSound(weaponType) {
+        initAudio();
+        const now = audioCtx.currentTime;
+
+        const bufferSize = audioCtx.sampleRate * 0.25;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        const isHeavy = (weaponType === 'sniper' || weaponType === 'pistol' || weaponType === 'ak47');
+        filter.frequency.setValueAtTime(isHeavy ? 900 : 1800, now);
+        filter.frequency.exponentialRampToValueAtTime(120, now + 0.22);
+
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(isHeavy ? 0.55 : 0.35, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + (weaponType === 'sniper' ? 0.35 : 0.18));
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(audioCtx.destination);
+        noise.start(now);
+
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isHeavy ? 150 : 240, now);
+        osc.frequency.exponentialRampToValueAtTime(35, now + 0.12);
+
+        oscGain.gain.setValueAtTime(0.4, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+
+        osc.connect(oscGain);
+        oscGain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+    }
+
+    function playReloadSound(stage) {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'square';
+        if (stage === 1) {
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+        } else if (stage === 2) {
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+        } else {
+            osc.frequency.setValueAtTime(850, now);
+            osc.frequency.exponentialRampToValueAtTime(1200, now + 0.06);
+        }
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+    }
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+            if (document.exitFullscreen) document.exitFullscreen();
+        }
+    }
+
     function renderShop() {
         document.getElementById('shop-money').innerText = myMoney;
         const list = document.getElementById('shop-list');
         list.innerHTML = '';
 
         Object.values(WEAPONS).forEach(w => {
-            const isFirstRoundLocked = (roundNum === 1 && w.id !== 'deagle');
+            const isFirstRoundLocked = (gameState === 'duel' && roundNum === 1 && w.id !== 'deagle');
             const isOwned = (currentWeapon.id === w.id);
             const canAfford = myMoney >= w.price;
 
@@ -263,7 +361,7 @@
     function buyWeapon(id) {
         const w = WEAPONS[id];
         if (!w || myMoney < w.price) return;
-        if (roundNum === 1 && w.id !== 'deagle') return;
+        if (gameState === 'duel' && roundNum === 1 && w.id !== 'deagle') return;
 
         myMoney -= w.price;
         equipWeapon(w);
@@ -288,7 +386,7 @@
         if (show) {
             renderShop();
             if (document.pointerLockElement) document.exitPointerLock();
-        } else if (isPlaying) {
+        } else if (gameState !== 'menu') {
             if (document.body.requestPointerLock) document.body.requestPointerLock();
         }
     }
@@ -306,6 +404,7 @@
         mapObjects.forEach(obj => scene.remove(obj));
         mapObjects = new Array();
         obstacleBoxes = new Array();
+        lobbyPads = new Array();
     }
 
     function addMapMesh(geo, mat, x, y, z, solid = true, rx = 0, ry = 0, rz = 0) {
@@ -320,113 +419,193 @@
         return mesh;
     }
 
-    function buildMap(mapId) {
+    function makeTextSign(text, bgColor) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512; canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, 512, 128);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, 504, 120);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 48px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 256, 64);
+        const tex = new THREE.CanvasTexture(canvas);
+        return new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+    }
+
+    function buildLobbyScene() {
+        clearMap();
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.Fog(0x0f172a, 25, 110);
+
+        const amb = new THREE.AmbientLight(0xffffff, 0.75);
+        scene.add(amb); mapObjects.push(amb);
+        const dir = new THREE.DirectionalLight(0xffffff, 0.85);
+        dir.position.set(20, 40, 20);
+        scene.add(dir); mapObjects.push(dir);
+
+        addMapMesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x1e293b }), 0, 0, 0, false, -Math.PI/2);
+        const grid = new THREE.GridHelper(80, 20, 0x38bdf8, 0x334155);
+        scene.add(grid); mapObjects.push(grid);
+
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+        addMapMesh(new THREE.BoxGeometry(80, 8, 2), wallMat, 0, 4, -40, true);
+        addMapMesh(new THREE.BoxGeometry(80, 8, 2), wallMat, 0, 4, 40, true);
+        addMapMesh(new THREE.BoxGeometry(2, 8, 80), wallMat, -40, 4, 0, true);
+        addMapMesh(new THREE.BoxGeometry(2, 8, 80), wallMat, 40, 4, 0, true);
+
+        const colMat = new THREE.MeshStandardMaterial({ color: 0x475569 });
+        const corners = new Array(new Array(-22,-22), new Array(22,-22), new Array(-22,22), new Array(22,22));
+        corners.forEach(p => addMapMesh(new THREE.BoxGeometry(4, 8, 4), colMat, p[0], 4, p[1], true));
+
+        const padsConfig = new Array(
+            { mode: 1, x: -16, z: -12, color: 0x10b981, hex: '#059669', label: 'ДУЭЛЬ 1 на 1' },
+            { mode: 2, x:   0, z: -12, color: 0x3b82f6, hex: '#2563eb', label: 'ДУЭЛЬ 2 на 2' },
+            { mode: 3, x:  16, z: -12, color: 0xef4444, hex: '#dc2626', label: 'ДУЭЛЬ 3 на 3' }
+        );
+
+        padsConfig.forEach(cfg => {
+            const padGeo = new THREE.BoxGeometry(7, 0.15, 7);
+            const padMat = new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.65 });
+            addMapMesh(padGeo, padMat, cfg.x, 0.08, cfg.z, false);
+
+            const borderGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(7.1, 0.4, 7.1));
+            const border = new THREE.LineSegments(borderGeo, new THREE.LineBasicMaterial({ color: 0xffffff }));
+            border.position.set(cfg.x, 0.2, cfg.z);
+            scene.add(border); mapObjects.push(border);
+
+            const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.8), makeTextSign(cfg.label, cfg.hex));
+            sign.position.set(cfg.x, 3.6, cfg.z);
+            scene.add(sign); mapObjects.push(sign);
+
+            lobbyPads.push({ mode: cfg.mode, x: cfg.x, z: cfg.z, halfSize: 3.5, label: cfg.label });
+        });
+    }
+    function buildArenaMap(mapId) {
         clearMap();
         currentMapId = mapId;
 
-        const ambient = new THREE.AmbientLight(0xffffff, mapId === 'mines' ? 0.35 : 0.7);
+        const ambient = new THREE.AmbientLight(0xffffff, mapId === 'mines' ? 0.4 : 0.72);
         scene.add(ambient); mapObjects.push(ambient);
 
-        const dirLight = new THREE.DirectionalLight(0xffffff, mapId === 'mines' ? 0.45 : 0.85);
-        dirLight.position.set(30, 55, 25);
+        const dirLight = new THREE.DirectionalLight(0xffffff, mapId === 'mines' ? 0.5 : 0.85);
+        dirLight.position.set(45, 75, 35);
         scene.add(dirLight); mapObjects.push(dirLight);
+
+        const addOuterWalls = (mat, h = 8) => {
+            addMapMesh(new THREE.BoxGeometry(142, h, 2), mat, 0, h/2, -70, true);
+            addMapMesh(new THREE.BoxGeometry(142, h, 2), mat, 0, h/2, 70, true);
+            addMapMesh(new THREE.BoxGeometry(2, h, 142), mat, -70, h/2, 0, true);
+            addMapMesh(new THREE.BoxGeometry(2, h, 142), mat, 70, h/2, 0, true);
+        };
 
         if (mapId === 'liner') {
             scene.background = new THREE.Color(0x38bdf8);
-            scene.fog = new THREE.Fog(0x38bdf8, 30, 120);
-            addMapMesh(new THREE.PlaneGeometry(54, 84), new THREE.MeshStandardMaterial({ color: 0xd4a373 }), 0, 0, 0, false, -Math.PI/2);
-            addMapMesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x0284c7 }), 0, -1.5, 0, false, -Math.PI/2);
+            scene.fog = new THREE.Fog(0x38bdf8, 40, 170);
+            addMapMesh(new THREE.PlaneGeometry(100, 140), new THREE.MeshStandardMaterial({ color: 0xd4a373 }), 0, 0, 0, false, -Math.PI/2);
+            addMapMesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: 0x0284c7 }), 0, -2, 0, false, -Math.PI/2);
+
             const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
-            addMapMesh(new THREE.BoxGeometry(56, 4, 2), whiteMat, 0, 2, -42);
-            addMapMesh(new THREE.BoxGeometry(56, 4, 2), whiteMat, 0, 2, 42);
-            addMapMesh(new THREE.BoxGeometry(2, 4, 84), whiteMat, -27, 2, 0);
-            addMapMesh(new THREE.BoxGeometry(2, 4, 84), whiteMat, 27, 2, 0);
-            addMapMesh(new THREE.BoxGeometry(10, 0.4, 14), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }), 0, 0.2, 0, false);
-            addMapMesh(new THREE.BoxGeometry(6, 3.5, 6), whiteMat, -14, 1.75, -16);
-            addMapMesh(new THREE.BoxGeometry(6, 3.5, 6), whiteMat, 14, 1.75, 16);
-            addMapMesh(new THREE.BoxGeometry(6, 3.5, 6), whiteMat, -14, 1.75, 16);
-            addMapMesh(new THREE.BoxGeometry(6, 3.5, 6), whiteMat, 14, 1.75, -16);
             const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316 });
-            addMapMesh(new THREE.BoxGeometry(3, 2, 7), orangeMat, -22, 1, 0);
-            addMapMesh(new THREE.BoxGeometry(3, 2, 7), orangeMat, 22, 1, 0);
+            addMapMesh(new THREE.BoxGeometry(102, 5, 2), whiteMat, 0, 2.5, -70, true);
+            addMapMesh(new THREE.BoxGeometry(102, 5, 2), whiteMat, 0, 2.5, 70, true);
+            addMapMesh(new THREE.BoxGeometry(2, 5, 140), whiteMat, -50, 2.5, 0, true);
+            addMapMesh(new THREE.BoxGeometry(2, 5, 140), whiteMat, 50, 2.5, 0, true);
+
+            addMapMesh(new THREE.BoxGeometry(16, 0.3, 22), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }), 0, 0.15, 0, false);
+            const cabins = new Array(
+                new Array(-24,-35), new Array(24,35), new Array(-24,35), new Array(24,-35),
+                new Array(0,-38), new Array(0,38), new Array(-26,0), new Array(26,0),
+                new Array(-14,-16), new Array(14,16), new Array(-14,16), new Array(14,-16)
+            );
+            cabins.forEach(c => addMapMesh(new THREE.BoxGeometry(9, 4.5, 9), whiteMat, c[0], 2.25, c[1], true));
+            const boats = new Array(new Array(-40,-20), new Array(40,20), new Array(-40,20), new Array(40,-20), new Array(-12,0), new Array(12,0));
+            boats.forEach(b => addMapMesh(new THREE.BoxGeometry(4, 2.2, 8), orangeMat, b[0], 1.1, b[1], true));
 
         } else if (mapId === 'forest') {
             scene.background = new THREE.Color(0x7dd3fc);
-            scene.fog = new THREE.Fog(0x86efac, 20, 85);
-            addMapMesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: 0x15803d }), 0, 0, 0, false, -Math.PI/2);
-            const borderMat = new THREE.MeshStandardMaterial({ color: 0x3f6212 });
-            addMapMesh(new THREE.BoxGeometry(90, 6, 1), borderMat, 0, 3, -45);
-            addMapMesh(new THREE.BoxGeometry(90, 6, 1), borderMat, 0, 3, 45);
-            addMapMesh(new THREE.BoxGeometry(1, 6, 90), borderMat, -45, 3, 0);
-            addMapMesh(new THREE.BoxGeometry(1, 6, 90), borderMat, 45, 3, 0);
+            scene.fog = new THREE.Fog(0x86efac, 30, 140);
+            addMapMesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x15803d }), 0, 0, 0, false, -Math.PI/2);
+            addOuterWalls(new THREE.MeshStandardMaterial({ color: 0x3f6212 }), 7);
 
             const trunkMat = new THREE.MeshStandardMaterial({ color: 0x713f12 });
             const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534 });
             const rockMat = new THREE.MeshStandardMaterial({ color: 0x64748b });
-            const treeCoords = new Array(
-                new Array(-12,-18), new Array(12,18), new Array(-15,15), new Array(15,-15),
-                new Array(0,-10), new Array(0,10), new Array(-24,0), new Array(24,0),
-                new Array(-8,22), new Array(8,-22), new Array(-22,-22), new Array(22,22)
+
+            const trees = new Array(
+                new Array(-15,-25), new Array(15,25), new Array(-18,22), new Array(18,-22),
+                new Array(0,-15), new Array(0,15), new Array(-32,0), new Array(32,0),
+                new Array(-12,38), new Array(12,-38), new Array(-35,-35), new Array(35,35),
+                new Array(-38,30), new Array(38,-30), new Array(-14,-5), new Array(14,5),
+                new Array(-45,-15), new Array(45,15), new Array(-25,-48), new Array(25,48)
             );
-            treeCoords.forEach(c => {
-                addMapMesh(new THREE.CylinderGeometry(0.7, 0.9, 5, 8), trunkMat, c[0], 2.5, c[1], true);
-                addMapMesh(new THREE.ConeGeometry(3.2, 6, 8), leafMat, c[0], 7, c[1], false);
+            trees.forEach(t => {
+                addMapMesh(new THREE.CylinderGeometry(1.1, 1.3, 6, 8), trunkMat, t[0], 3, t[1], true);
+                addMapMesh(new THREE.ConeGeometry(4.2, 8, 8), leafMat, t[0], 8.5, t[1], false);
             });
-            const rockCoords = new Array(new Array(-6,-14), new Array(6,14), new Array(-18,-6), new Array(18,6));
-            rockCoords.forEach(c => {
-                addMapMesh(new THREE.DodecahedronGeometry(2.2), rockMat, c[0], 1.3, c[1], true);
-            });
+            const rocks = new Array(new Array(-8,-20), new Array(8,20), new Array(-24,-10), new Array(24,10), new Array(-30,25), new Array(30,-25), new Array(0,0));
+            rocks.forEach(r => addMapMesh(new THREE.BoxGeometry(5, 3, 4), rockMat, r[0], 1.5, r[1], true));
 
         } else if (mapId === 'mall') {
             scene.background = new THREE.Color(0xe2e8f0);
-            scene.fog = new THREE.Fog(0xe2e8f0, 25, 95);
-            addMapMesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.2 }), 0, 0, 0, false, -Math.PI/2);
-            const wallMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1 });
-            addMapMesh(new THREE.BoxGeometry(80, 8, 1), wallMat, 0, 4, -40);
-            addMapMesh(new THREE.BoxGeometry(80, 8, 1), wallMat, 0, 4, 40);
-            addMapMesh(new THREE.BoxGeometry(1, 8, 80), wallMat, -40, 4, 0);
-            addMapMesh(new THREE.BoxGeometry(1, 8, 80), wallMat, 40, 4, 0);
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
+            scene.fog = new THREE.Fog(0xe2e8f0, 35, 145);
+            addMapMesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.2 }), 0, 0, 0, false, -Math.PI/2);
+            addOuterWalls(new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }), 10);
+
             const shopMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
-            const shops = new Array(new Array(-16,-16), new Array(16,16), new Array(-16,16), new Array(16,-16));
-            shops.forEach(s => {
-                addMapMesh(new THREE.BoxGeometry(8, 4.5, 8), shopMat, s[0], 2.25, s[1], true);
-                addMapMesh(new THREE.BoxGeometry(8.2, 3, 8.2), glassMat, s[0], 2, s[1], false);
-            });
-            addMapMesh(new THREE.CylinderGeometry(4, 4.5, 2.2, 16), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }), 0, 1.1, 0, true);
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8 });
+            const shops = new Array(
+                new Array(-26,-26), new Array(26,26), new Array(-26,26), new Array(26,-26),
+                new Array(-45,0), new Array(45,0), new Array(0,-42), new Array(0,42)
+            );
+            shops.forEach(s => addMapMesh(new THREE.BoxGeometry(12, 5.5, 12), shopMat, s[0], 2.75, s[1], true));
+            const cols = new Array(new Array(-14,-14), new Array(14,14), new Array(-14,14), new Array(14,-14), new Array(-26,0), new Array(26,0));
+            cols.forEach(p => addMapMesh(new THREE.BoxGeometry(3, 10, 3), pillarMat, p[0], 5, p[1], true));
+            addMapMesh(new THREE.BoxGeometry(10, 2.2, 10), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }), 0, 1.1, 0, true);
 
         } else if (mapId === 'mines') {
             scene.background = new THREE.Color(0x090d16);
-            scene.fog = new THREE.Fog(0x090d16, 10, 55);
-            addMapMesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x1e293b }), 0, 0, 0, false, -Math.PI/2);
-            addMapMesh(new THREE.BoxGeometry(80, 1, 80), new THREE.MeshStandardMaterial({ color: 0x0f172a }), 0, 7, 0, false);
+            scene.fog = new THREE.Fog(0x090d16, 15, 95);
+            addMapMesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x1e293b }), 0, 0, 0, false, -Math.PI/2);
+            addMapMesh(new THREE.BoxGeometry(140, 1, 140), new THREE.MeshStandardMaterial({ color: 0x0f172a }), 0, 9, 0, false);
             const rockWall = new THREE.MeshStandardMaterial({ color: 0x334155 });
-            addMapMesh(new THREE.BoxGeometry(80, 7, 1), rockWall, 0, 3.5, -40);
-            addMapMesh(new THREE.BoxGeometry(80, 7, 1), rockWall, 0, 3.5, 40);
-            addMapMesh(new THREE.BoxGeometry(1, 7, 80), rockWall, -40, 3.5, 0);
-            addMapMesh(new THREE.BoxGeometry(1, 7, 80), rockWall, 40, 3.5, 0);
+            addOuterWalls(rockWall, 9);
+
             const crystalMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
-            const cols = new Array(new Array(-12,-12), new Array(12,12), new Array(-12,12), new Array(12,-12), new Array(0,0), new Array(-22,0), new Array(22,0));
+            const cols = new Array(
+                new Array(-16,-18), new Array(16,18), new Array(-16,18), new Array(16,-18),
+                new Array(0,0), new Array(-32,0), new Array(32,0), new Array(-35,-35), new Array(35,35)
+            );
             cols.forEach(m => {
-                addMapMesh(new THREE.BoxGeometry(5, 7, 5), rockWall, m[0], 3.5, m[1], true);
-                addMapMesh(new THREE.OctahedronGeometry(0.8), crystalMat, m[0] + 2.7, 2, m[1], false);
+                addMapMesh(new THREE.BoxGeometry(7, 9, 7), rockWall, m[0], 4.5, m[1], true);
+                addMapMesh(new THREE.OctahedronGeometry(1.0), crystalMat, m[0] + 3.8, 2.2, m[1], false);
             });
 
         } else if (mapId === 'hotel') {
             scene.background = new THREE.Color(0x451a03);
-            scene.fog = new THREE.Fog(0x451a03, 20, 80);
-            addMapMesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x7f1d1d }), 0, 0, 0, false, -Math.PI/2);
-            const goldWall = new THREE.MeshStandardMaterial({ color: 0xd97706 });
+            scene.fog = new THREE.Fog(0x451a03, 30, 130);
+            addMapMesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x7f1d1d }), 0, 0, 0, false, -Math.PI/2);
+            addOuterWalls(new THREE.MeshStandardMaterial({ color: 0xd97706 }), 9);
+
             const marbleCol = new THREE.MeshStandardMaterial({ color: 0xfef3c7 });
-            addMapMesh(new THREE.BoxGeometry(80, 7, 1), goldWall, 0, 3.5, -40);
-            addMapMesh(new THREE.BoxGeometry(80, 7, 1), goldWall, 0, 3.5, 40);
-            addMapMesh(new THREE.BoxGeometry(1, 7, 80), goldWall, -40, 3.5, 0);
-            addMapMesh(new THREE.BoxGeometry(1, 7, 80), goldWall, 40, 3.5, 0);
-            addMapMesh(new THREE.BoxGeometry(12, 1.6, 3), new THREE.MeshStandardMaterial({ color: 0x451a03 }), 0, 0.8, 0, true);
-            const pillars = new Array(new Array(-14,-16), new Array(14,16), new Array(-14,16), new Array(14,-16), new Array(-14,0), new Array(14,0));
-            pillars.forEach(c => {
-                addMapMesh(new THREE.CylinderGeometry(1.4, 1.4, 7, 12), marbleCol, c[0], 3.5, c[1], true);
-            });
+            const woodWall = new THREE.MeshStandardMaterial({ color: 0x78350f });
+            addMapMesh(new THREE.BoxGeometry(16, 1.8, 5), woodWall, 0, 0.9, 0, true);
+
+            const walls = new Array(
+                new Array(-25,-30), new Array(25,30), new Array(-25,30), new Array(25,-30),
+                new Array(-38,0), new Array(38,0), new Array(0,-40), new Array(0,40)
+            );
+            walls.forEach(w => addMapMesh(new THREE.BoxGeometry(12, 6, 4), woodWall, w[0], 3, w[1], true));
+
+            const pillars = new Array(
+                new Array(-15,-18), new Array(15,18), new Array(-15,18), new Array(15,-18),
+                new Array(-18,0), new Array(18,0), new Array(-45,-35), new Array(45,35)
+            );
+            pillars.forEach(c => addMapMesh(new THREE.BoxGeometry(3.2, 9, 3.2), marbleCol, c[0], 4.5, c[1], true));
         }
     }
     function buildWeaponMesh(weaponId) {
@@ -650,22 +829,21 @@
         connections = new Array();
         setNetStatus(`Подключение к Серверу #${serverNum}...`);
 
-        const hostChannelId = `duel-game-srv-${serverNum}-host`;
+        const hostChannelId = `duel-lobby-srv-${serverNum}-host`;
         peer = new Peer(hostChannelId);
 
         peer.on('open', (id) => {
             isHost = true;
             myPeerId = id;
-            setNetStatus(`Вы хост Сервера #${serverNum}! Старт матча через 4 сек...`);
-            setTimeout(() => {
-                if (isHost && !isPlaying) startNetworkMatch();
-            }, 4000);
+            enterLobbyState();
         });
 
         peer.on('connection', (conn) => {
             connections.push(conn);
             setupConn(conn);
-            setNetStatus(`Игрок вошел на Сервер #${serverNum}! Всего: ${connections.length + 1}`);
+            if (gameState === 'lobby') {
+                conn.send({ type: 'enterLobby', id: myPeerId });
+            }
         });
 
         peer.on('error', (err) => {
@@ -678,7 +856,7 @@
                     conn.on('open', () => {
                         connections.push(conn);
                         setupConn(conn);
-                        setNetStatus(`Подключено к Серверу #${serverNum}! Ожидаем начала раунда...`);
+                        enterLobbyState();
                     });
                 });
             } else {
@@ -699,9 +877,12 @@
                 roundNum = data.roundNum;
                 scoreBlue = data.scoreBlue;
                 scoreRed = data.scoreRed;
-                startRound(data.teamSize, data.roster, data.mapId);
+                startDuelRound(data.teamSize, data.roster, data.mapId);
             } else if (data.type === 'move') {
-                const remote = entities.find(e => e.peerId === data.id);
+                let remote = entities.find(e => e.peerId === data.id);
+                if (!remote && gameState === 'lobby') {
+                    remote = createFighter('blue', false, data.x, data.z, data.id, 'deagle');
+                }
                 if (remote && remote.hp > 0) {
                     const moved = remote.mesh.position.distanceTo(new THREE.Vector3(data.x, data.y, data.z)) > 0.02;
                     remote.mesh.position.set(data.x, data.y, data.z);
@@ -757,16 +938,52 @@
         box.appendChild(line);
         box.scrollTop = box.scrollHeight;
     }
-    function startSoloBotGame() {
+    function enterSoloLobby() {
         isHost = true;
         myPeerId = 'local-player';
         connections = new Array();
-        roundNum = 1; scoreBlue = 0; scoreRed = 0; myMoney = 800;
-        startNetworkMatch();
+        enterLobbyState();
     }
 
-    function startNetworkMatch() {
-        const teamSize = parseInt(document.getElementById('modeSelect').value);
+    function enterLobbyState() {
+        document.getElementById('menu').style.display = 'none';
+        document.getElementById('hud').style.display = 'block';
+        document.getElementById('lobby-banner').style.display = 'block';
+        document.getElementById('mode-indicator').innerText = '3D ЛОББИ';
+
+        if (!scene) initScene();
+        buildLobbyScene();
+
+        entities.forEach(e => scene.remove(e.mesh));
+        bullets.forEach(b => scene.remove(b.mesh));
+        entities = new Array();
+        bullets = new Array();
+
+        myMoney = 800;
+        equipWeapon(WEAPONS.deagle);
+
+        playerEntity = createFighter('blue', false, 0, 15, myPeerId, 'deagle');
+        playerEntity.mesh.visible = false;
+        yaw = 0; pitch = 0;
+        updateFirstPersonRig('deagle');
+
+        gameState = 'lobby';
+        teleportTimer = 0;
+        lastFrameTime = performance.now();
+        updateHUD();
+
+        if (!('ontouchstart' in window) && document.body.requestPointerLock) {
+            document.body.requestPointerLock();
+        }
+        requestAnimationFrame(gameLoop);
+    }
+
+    function triggerDuelFromLobby(teamSize) {
+        roundNum = 1;
+        scoreBlue = 0;
+        scoreRed = 0;
+        myMoney = 800;
+
         const mapId = document.getElementById('mapSelect').value;
         const allPlayers = new Array(myPeerId).concat(connections.map(c => c.peer));
         const roster = new Array();
@@ -778,14 +995,15 @@
 
         const startPacket = { type: 'startRound', teamSize, roster, mapId, roundNum, scoreBlue, scoreRed };
         broadcastNetwork(startPacket);
-        startRound(teamSize, roster, mapId);
+        startDuelRound(teamSize, roster, mapId);
     }
 
-    function startRound(teamSize, roster, mapId) {
-        document.getElementById('menu').style.display = 'none';
-        document.getElementById('hud').style.display = 'block';
+    function startDuelRound(teamSize, roster, mapId) {
+        document.getElementById('lobby-banner').style.display = 'none';
+        document.getElementById('mode-indicator').innerText = `РАУНД ${roundNum} (до 15)`;
+
         if (!scene) initScene();
-        buildMap(mapId || 'liner');
+        buildArenaMap(mapId || 'liner');
 
         entities.forEach(e => scene.remove(e.mesh));
         bullets.forEach(b => scene.remove(b.mesh));
@@ -805,8 +1023,8 @@
             const isMe = (slot.peerId === myPeerId);
             const isBot = (slot.peerId === null);
             const idx = slot.team === 'blue' ? blueIdx++ : redIdx++;
-            const xPos = (idx - (teamSize - 1) / 2) * 5;
-            const zPos = slot.team === 'blue' ? 32 : -32;
+            const xPos = (idx - (teamSize - 1) / 2) * 6;
+            const zPos = slot.team === 'blue' ? 56 : -56;
 
             const fighter = createFighter(slot.team, isBot, xPos, zPos, slot.peerId, isMe ? currentWeapon.id : 'deagle');
             if (isMe) {
@@ -818,36 +1036,113 @@
             }
         });
 
-        isPlaying = true;
+        gameState = 'duel';
+        lastFrameTime = performance.now();
         updateHUD();
-        if (!('ontouchstart' in window) && document.body.requestPointerLock) {
-            document.body.requestPointerLock();
-        }
-        requestAnimationFrame(gameLoop);
     }
 
+    function reloadWeapon() {
+        if (isReloading || currentAmmo === currentWeapon.mag) return;
+        isReloading = true;
+        if (isScoped) toggleScope(false);
+        updateHUD();
+
+        const totalTime = currentWeapon.reload;
+        playReloadSound(1);
+        if (firstPersonRig) {
+            firstPersonRig.rotation.set(0.45, 0.35, -0.4);
+            firstPersonRig.position.y = -0.34;
+        }
+
+        setTimeout(() => {
+            if (!isReloading) return;
+            playReloadSound(2);
+            if (firstPersonRig) {
+                firstPersonRig.position.y = -0.25;
+                firstPersonRig.rotation.set(0.25, 0.2, -0.2);
+            }
+        }, totalTime * 0.5);
+
+        setTimeout(() => {
+            if (!isReloading) return;
+            playReloadSound(3);
+            if (firstPersonRig) {
+                firstPersonRig.position.z = -0.26;
+            }
+        }, totalTime * 0.82);
+
+        setTimeout(() => {
+            currentAmmo = currentWeapon.mag;
+            isReloading = false;
+            if (firstPersonRig) {
+                firstPersonRig.rotation.set(0, 0, 0);
+                firstPersonRig.position.set(0.24, -0.22, -0.32);
+            }
+            updateHUD();
+        }, totalTime);
+    }
+
+    function tryShoot() {
+        if (gameState === 'menu' || !playerEntity || playerEntity.hp <= 0 || isReloading) return;
+        if (document.getElementById('shop-modal').style.display === 'flex') return;
+
+        const now = Date.now();
+        if (now - lastFireTime < currentWeapon.rate) return;
+        if (currentAmmo <= 0) { reloadWeapon(); return; }
+
+        lastFireTime = now;
+        playShootSound(currentWeapon.type);
+        currentAmmo--;
+        updateHUD();
+
+        if (firstPersonRig) {
+            firstPersonRig.position.z = -0.25;
+            setTimeout(() => { if (firstPersonRig) firstPersonRig.position.z = -0.32; }, 60);
+        }
+
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        let sp = isScoped ? currentWeapon.spread * 0.2 : currentWeapon.spread;
+        if (isSprinting) sp *= 2.2;
+        dir.x += (Math.random() - 0.5) * sp;
+        dir.y += (Math.random() - 0.5) * sp;
+        dir.z += (Math.random() - 0.5) * sp;
+
+        const startPos = camera.position.clone().addScaledVector(dir, 0.7);
+        spawnBullet(startPos, dir, playerEntity.team, currentWeapon.dmg, myPeerId);
+
+        broadcastNetwork({
+            type: 'shoot', team: playerEntity.team, dmg: currentWeapon.dmg, shooterId: myPeerId,
+            x: startPos.x, y: startPos.y, z: startPos.z, dx: dir.x, dy: dir.y, dz: dir.z
+        });
+
+        if (currentAmmo === 0) reloadWeapon();
+    }
     function animateLegs(entity, isMoving, sprinting = false) {
         if (isMoving) {
-            entity.walkPhase += sprinting ? 0.42 : 0.25;
-            entity.leftLeg.rotation.x = Math.sin(entity.walkPhase) * 0.65;
-            entity.rightLeg.rotation.x = -Math.sin(entity.walkPhase) * 0.65;
+            entity.walkPhase += sprinting ? 0.28 : 0.16;
+            entity.leftLeg.rotation.x = Math.sin(entity.walkPhase) * 0.6;
+            entity.rightLeg.rotation.x = -Math.sin(entity.walkPhase) * 0.6;
         } else {
             entity.leftLeg.rotation.x = 0;
             entity.rightLeg.rotation.x = 0;
         }
     }
 
-    function checkCollision(pos, radius = 0.55) {
+    function checkCollision(pos, radius = 0.65) {
         const box = new THREE.Box3(
             new THREE.Vector3(pos.x - radius, 0.1, pos.z - radius),
-            new THREE.Vector3(pos.x + radius, 1.8, pos.z + radius)
+            new THREE.Vector3(pos.x + radius, 1.9, pos.z + radius)
         );
-        return obstacleBoxes.some(b => box.intersectsBox(b));
+        for (let i = 0; i < obstacleBoxes.length; i++) {
+            if (box.intersectsBox(obstacleBoxes[i])) return true;
+        }
+        return false;
     }
 
     function doJump() {
         if (isGrounded && playerEntity && playerEntity.hp > 0) {
-            velocityY = 0.24;
+            velocityY = 7.5;
             isGrounded = false;
         }
     }
@@ -877,75 +1172,31 @@
         if (firstPersonRig) firstPersonRig.visible = !isScoped;
     }
 
-    function reloadWeapon() {
-        if (isReloading || currentAmmo === currentWeapon.mag) return;
-        isReloading = true;
-        if (isScoped) toggleScope(false);
-        updateHUD();
-        setTimeout(() => {
-            currentAmmo = currentWeapon.mag;
-            isReloading = false;
-            updateHUD();
-        }, currentWeapon.reload);
-    }
-
-    function tryShoot() {
-        if (!isPlaying || !playerEntity || playerEntity.hp <= 0 || isReloading) return;
-        if (document.getElementById('shop-modal').style.display === 'flex') return;
-
-        const now = Date.now();
-        if (now - lastFireTime < currentWeapon.rate) return;
-        if (currentAmmo <= 0) { reloadWeapon(); return; }
-
-        lastFireTime = now;
-        currentAmmo--;
-        updateHUD();
-
-        if (firstPersonRig) {
-            firstPersonRig.position.z = -0.25;
-            setTimeout(() => { if (firstPersonRig) firstPersonRig.position.z = -0.32; }, 60);
-        }
-
-        const dir = new THREE.Vector3();
-        camera.getWorldDirection(dir);
-        let sp = isScoped ? currentWeapon.spread * 0.2 : currentWeapon.spread;
-        if (isSprinting) sp *= 2.2;
-        dir.x += (Math.random() - 0.5) * sp;
-        dir.y += (Math.random() - 0.5) * sp;
-        dir.z += (Math.random() - 0.5) * sp;
-
-        const startPos = camera.position.clone().addScaledVector(dir, 0.7);
-        spawnBullet(startPos, dir, playerEntity.team, currentWeapon.dmg, myPeerId);
-
-        broadcastNetwork({
-            type: 'shoot', team: playerEntity.team, dmg: currentWeapon.dmg, shooterId: myPeerId,
-            x: startPos.x, y: startPos.y, z: startPos.z, dx: dir.x, dy: dir.y, dz: dir.z
-        });
-
-        if (currentAmmo === 0) reloadWeapon();
-    }
-
     function spawnBullet(pos, dir, team, dmg, shooterId) {
         const mesh = new THREE.Mesh(
-            new THREE.SphereGeometry(0.12),
+            new THREE.SphereGeometry(0.14),
             new THREE.MeshBasicMaterial({ color: team === 'blue' ? 0x4cc9f0 : 0xffbe0b })
         );
         mesh.position.copy(pos);
         scene.add(mesh);
-        bullets.push({ mesh, dir: dir.clone().normalize(), team, dmg, shooterId, life: 110 });
+        bullets.push({ mesh, dir: dir.clone().normalize(), team, dmg, shooterId, life: 2.2 });
     }
-    function gameLoop() {
-        if (!isPlaying) return;
+
+    function gameLoop(nowTime) {
+        if (gameState === 'menu') return;
         requestAnimationFrame(gameLoop);
+
+        const dt = Math.min(0.05, (nowTime - lastFrameTime) / 1000);
+        lastFrameTime = nowTime;
         const now = Date.now();
 
         if ((mouseDown && currentWeapon.auto) || mobileFire) tryShoot();
 
         if (playerEntity && playerEntity.hp > 0) {
-            let speed = 0.21;
-            if (isCrouching) speed = 0.11;
-            else if (isScoped) speed = 0.12;
-            else if (isSprinting) speed = 0.34;
+            let speed = 8.0;
+            if (isCrouching) speed = 4.2;
+            else if (isScoped) speed = 4.5;
+            else if (isSprinting) speed = 13.0;
 
             const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
             const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
@@ -959,16 +1210,16 @@
             if (joyMove.x !== 0) move.addScaledVector(right, joyMove.x);
 
             if (move.length() > 0) {
-                move.normalize().multiplyScalar(speed);
+                move.normalize().multiplyScalar(speed * dt);
                 const nx = playerEntity.mesh.position.clone().add(new THREE.Vector3(move.x, 0, 0));
                 if (!checkCollision(nx)) playerEntity.mesh.position.x = nx.x;
                 const nz = playerEntity.mesh.position.clone().add(new THREE.Vector3(0, 0, move.z));
                 if (!checkCollision(nz)) playerEntity.mesh.position.z = nz.z;
             }
 
-            playerEntity.mesh.position.y += velocityY;
+            playerEntity.mesh.position.y += velocityY * dt;
             if (playerEntity.mesh.position.y > 0) {
-                velocityY -= 0.014;
+                velocityY -= 22.0 * dt;
             } else {
                 playerEntity.mesh.position.y = 0;
                 velocityY = 0;
@@ -985,95 +1236,161 @@
                 type: 'move', id: myPeerId, crouch: isCrouching, sprint: isSprinting, ry: yaw,
                 x: playerEntity.mesh.position.x, y: playerEntity.mesh.position.y, z: playerEntity.mesh.position.z
             });
-        }
 
-        entities.forEach(bot => {
-            if (!bot.isBot || bot.hp <= 0) return;
-            let target = null, minDist = Infinity;
-            entities.forEach(e => {
-                if (e.team !== bot.team && e.hp > 0) {
-                    const d = bot.mesh.position.distanceTo(e.mesh.position);
-                    if (d < minDist) { minDist = d; target = e; }
+            if (gameState === 'lobby') {
+                let foundPad = null;
+                for (let pad of lobbyPads) {
+                    if (Math.abs(playerEntity.mesh.position.x - pad.x) < pad.halfSize &&
+                        Math.abs(playerEntity.mesh.position.z - pad.z) < pad.halfSize) {
+                        foundPad = pad;
+                        break;
+                    }
                 }
-            });
-
-            if (target) {
-                bot.mesh.lookAt(target.mesh.position.x, 0, target.mesh.position.z);
-                if (minDist > 13) {
-                    const dir = new THREE.Vector3().subVectors(target.mesh.position, bot.mesh.position).normalize();
-                    const np = bot.mesh.position.clone().addScaledVector(dir, 0.09);
-                    if (!checkCollision(np)) {
-                        bot.mesh.position.copy(np);
-                        animateLegs(bot, true, false);
+                const banner = document.getElementById('lobby-banner');
+                if (foundPad) {
+                    teleportTimer += dt;
+                    const leftSec = Math.max(0, 3 - teleportTimer).toFixed(1);
+                    banner.style.background = '#10b981';
+                    banner.style.color = '#fff';
+                    banner.innerText = `${foundPad.label}: телепорт через ${leftSec} сек...`;
+                    if (teleportTimer >= 3.0 && isHost) {
+                        teleportTimer = 0;
+                        triggerDuelFromLobby(foundPad.mode);
+                        return;
                     }
                 } else {
-                    animateLegs(bot, false, false);
-                }
-
-                if (now - bot.lastShot > 1100 + Math.random() * 500) {
-                    bot.lastShot = now;
-                    const start = bot.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
-                    const aim = target.mesh.position.clone().add(new THREE.Vector3(0, 1.3, 0));
-                    const sDir = new THREE.Vector3().subVectors(aim, start).normalize();
-                    sDir.x += (Math.random() - 0.5) * 0.14;
-                    sDir.z += (Math.random() - 0.5) * 0.14;
-                    spawnBullet(start, sDir, bot.team, 25, 'bot');
+                    teleportTimer = 0;
+                    banner.style.background = 'rgba(255, 190, 11, 0.9)';
+                    banner.style.color = '#111';
+                    banner.innerText = 'Встаньте в зелёный (1×1), синий (2×2) или красный (3×3) квадрат на полу!';
                 }
             }
-        });
+        }
 
-        for (let i = bullets.length - 1; i >= 0; i--) {
-            const b = bullets[i];
-            b.mesh.position.addScaledVector(b.dir, 1.4);
-            b.life--;
-
-            let hit = obstacleBoxes.some(box => box.containsPoint(b.mesh.position));
-
-            if (!hit) {
+        if (gameState === 'duel') {
+            entities.forEach(bot => {
+                if (!bot.isBot || bot.hp <= 0) return;
+                let target = null, minDist = Infinity;
                 entities.forEach(e => {
-                    if (e.hp > 0 && e.team !== b.team) {
-                        const center = e.mesh.position.clone().add(new THREE.Vector3(0, 1.0, 0));
-                        if (b.mesh.position.distanceTo(center) < 0.85) {
-                            e.hp -= b.dmg;
-                            hit = true;
-                            if (e.hp <= 0) {
-                                scene.remove(e.mesh);
-                                if (b.shooterId === myPeerId) myMoney += 300;
-                            }
-                            updateHUD();
-                        }
+                    if (e.team !== bot.team && e.hp > 0) {
+                        const d = bot.mesh.position.distanceTo(e.mesh.position);
+                        if (d < minDist) { minDist = d; target = e; }
                     }
                 });
+
+                if (target) {
+                    bot.mesh.lookAt(target.mesh.position.x, 0, target.mesh.position.z);
+                    if (minDist > 16) {
+                        const dir = new THREE.Vector3().subVectors(target.mesh.position, bot.mesh.position).normalize();
+                        const step = 5.2 * dt;
+                        let moved = false;
+
+                        const nx = bot.mesh.position.clone().add(new THREE.Vector3(dir.x * step, 0, 0));
+                        if (!checkCollision(nx)) { bot.mesh.position.x = nx.x; moved = true; }
+
+                        const nz = bot.mesh.position.clone().add(new THREE.Vector3(0, 0, dir.z * step));
+                        if (!checkCollision(nz)) { bot.mesh.position.z = nz.z; moved = true; }
+
+                        if (!moved) {
+                            const side = new THREE.Vector3(-dir.z * step, 0, dir.x * step);
+                            const ns = bot.mesh.position.clone().add(side);
+                            if (!checkCollision(ns)) { bot.mesh.position.copy(ns); moved = true; }
+                        }
+                        animateLegs(bot, moved, false);
+                    } else {
+                        animateLegs(bot, false, false);
+                    }
+
+                    if (now - bot.lastShot > 1200 + Math.random() * 500) {
+                        bot.lastShot = now;
+                        const start = bot.mesh.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+                        const aim = target.mesh.position.clone().add(new THREE.Vector3(0, 1.3, 0));
+                        const sDir = new THREE.Vector3().subVectors(aim, start).normalize();
+                        sDir.x += (Math.random() - 0.5) * 0.14;
+                        sDir.z += (Math.random() - 0.5) * 0.14;
+                        spawnBullet(start, sDir, bot.team, 25, 'bot');
+                    }
+                }
+            });
+        }
+        for (let i = bullets.length - 1; i >= 0; i--) {
+            const b = bullets[i];
+            const bulletSpeed = 65.0 * dt;
+            const steps = 3;
+            const subStep = bulletSpeed / steps;
+            let hit = false;
+
+            for (let s = 0; s < steps; s++) {
+                b.mesh.position.addScaledVector(b.dir, subStep);
+                if (obstacleBoxes.some(box => box.containsPoint(b.mesh.position))) {
+                    hit = true;
+                    break;
+                }
+                if (gameState === 'duel') {
+                    entities.forEach(e => {
+                        if (!hit && e.hp > 0 && e.team !== b.team) {
+                            const center = e.mesh.position.clone().add(new THREE.Vector3(0, 1.0, 0));
+                            if (b.mesh.position.distanceTo(center) < 0.85) {
+                                e.hp -= b.dmg;
+                                hit = true;
+                                if (e.hp <= 0) {
+                                    scene.remove(e.mesh);
+                                    if (b.shooterId === myPeerId) myMoney += 300;
+                                }
+                                updateHUD();
+                            }
+                        }
+                    });
+                }
+                if (hit) break;
             }
+
+            b.life -= dt;
             if (hit || b.life <= 0) { scene.remove(b.mesh); bullets.splice(i, 1); }
         }
 
-        const blueAlive = entities.filter(e => e.team === 'blue' && e.hp > 0).length;
-        const redAlive = entities.filter(e => e.team === 'red' && e.hp > 0).length;
+        if (gameState === 'duel') {
+            const blueAlive = entities.filter(e => e.team === 'blue' && e.hp > 0).length;
+            const redAlive = entities.filter(e => e.team === 'red' && e.hp > 0).length;
 
-        if (blueAlive === 0 || redAlive === 0) {
-            isPlaying = false;
-            if (isScoped) toggleScope(false);
-            const blueWon = blueAlive > 0;
-            if (blueWon) scoreBlue++; else scoreRed++;
+            if (blueAlive === 0 || redAlive === 0) {
+                gameState = 'round_end';
+                if (isScoped) toggleScope(false);
+                const blueWon = blueAlive > 0;
+                if (blueWon) scoreBlue++; else scoreRed++;
 
-            const iWon = playerEntity && ((blueWon && playerEntity.team === 'blue') || (!blueWon && playerEntity.team === 'red'));
-            myMoney += iWon ? 1500 : 900;
+                const iWon = playerEntity && ((blueWon && playerEntity.team === 'blue') || (!blueWon && playerEntity.team === 'red'));
+                myMoney += iWon ? 1500 : 900;
+                updateHUD();
 
-            if (scoreBlue >= 15 || scoreRed >= 15) {
-                alert(scoreBlue >= 15 ? "МАТЧ ОКОНЧЕН! ПОБЕДА СИНИХ (15)!" : "МАТЧ ОКОНЧЕН! ПОБЕДА КРАСНЫХ (15)!");
-                location.reload();
-                return;
-            }
-
-            roundNum++;
-            if (isHost) {
-                setTimeout(() => startNetworkMatch(), 2000);
+                if (scoreBlue >= 15 || scoreRed >= 15) {
+                    setTimeout(() => {
+                        alert(scoreBlue >= 15 ? "МАТЧ ОКОНЧЕН! ПОБЕДА СИНИХ (15)!" : "МАТЧ ОКОНЧЕН! ПОБЕДА КРАСНЫХ (15)!");
+                        if (isHost) enterLobbyState();
+                    }, 500);
+                } else {
+                    roundNum++;
+                    if (isHost) {
+                        setTimeout(() => {
+                            const teamSize = Math.max(1, entities.length / 2);
+                            const mapId = document.getElementById('mapSelect').value;
+                            const allPlayers = new Array(myPeerId).concat(connections.map(c => c.peer));
+                            const roster = new Array();
+                            for (let i = 0; i < teamSize; i++) {
+                                roster.push({ team: 'blue', peerId: allPlayers[i * 2] || null });
+                                roster.push({ team: 'red',  peerId: allPlayers[i * 2 + 1] || null });
+                            }
+                            broadcastNetwork({ type: 'startRound', teamSize, roster, mapId, roundNum, scoreBlue, scoreRed });
+                            startDuelRound(teamSize, roster, mapId);
+                        }, 2000);
+                    }
+                }
             }
         }
 
         renderer.render(scene, camera);
     }
+
     function updateHUD() {
         if (!playerEntity) return;
         document.getElementById('hp-val').innerText = Math.max(0, playerEntity.hp);
@@ -1082,7 +1399,6 @@
         document.getElementById('ammo-val').innerText = isReloading ? 'Перезарядка...' : `${currentAmmo}/${currentWeapon.mag}`;
         document.getElementById('score-blue').innerText = scoreBlue;
         document.getElementById('score-red').innerText = scoreRed;
-        document.getElementById('round-num').innerText = roundNum;
     }
 
     window.addEventListener('keydown', e => {
@@ -1110,8 +1426,8 @@
     });
 
     window.addEventListener('mousedown', e => {
-        if (!isPlaying || document.getElementById('shop-modal').style.display === 'flex') return;
-        if (e.target.closest('#chat-box') || e.target.closest('#mobile-controls')) return;
+        if (gameState === 'menu' || document.getElementById('shop-modal').style.display === 'flex') return;
+        if (e.target.closest('#chat-box') || e.target.closest('#mobile-controls') || e.target.id === 'btn-fullscreen') return;
         if (document.pointerLockElement !== document.body && !('ontouchstart' in window)) {
             if (document.body.requestPointerLock) document.body.requestPointerLock();
             return;
